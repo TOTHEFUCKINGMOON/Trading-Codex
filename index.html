@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QUANTJOURNAL // NEON EDITION</title>
+    <title>QUANTJOURNAL // Pro Trading Log & Risk Manager</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://unpkg.com/dexie/dist/dexie.js"></script>
@@ -15,516 +15,346 @@
             theme: {
                 extend: {
                     colors: {
-                        dark: '#030303',
-                        neon: { cyan: '#00f3ff', fuchsia: '#ff00ff', lime: '#39ff14', red: '#ff003c' }
-                    },
-                    boxShadow: {
-                        'neon-cyan': '0 0 5px theme("colors.neon.cyan"), 0 0 20px rgba(0,243,255,0.2)',
-                        'neon-fuchsia': '0 0 5px theme("colors.neon.fuchsia"), 0 0 20px rgba(255,0,255,0.2)',
-                        'neon-red': '0 0 5px theme("colors.neon.red"), 0 0 20px rgba(255,0,60,0.2)'
+                        zinc: { 950: '#09090b', 900: '#18181b', 800: '#27272a', 700: '#3f3f46', 400: '#a1a1aa', 100: '#f4f4f5' },
+                        emerald: { 500: '#10b981', 600: '#059669' },
+                        rose: { 500: '#f43f5e', 600: '#e11d48' },
+                        blue: { 500: '#3b82f6' }
                     }
                 }
             }
         }
     </script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600&display=swap');
-        body { font-family: 'Inter', sans-serif; background-color: #030303; color: #e5e5e5; }
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #09090b; }
         .mono { font-family: 'JetBrains Mono', monospace; }
-        
-        /* Minimalist Scrollbar */
-        ::-webkit-scrollbar { width: 4px; height: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #333; }
-        ::-webkit-scrollbar-thumb:hover { background: #00f3ff; }
-
-        /* Neon Text Utilities */
-        .text-glow-cyan { text-shadow: 0 0 10px rgba(0, 243, 255, 0.7); }
-        .text-glow-fuchsia { text-shadow: 0 0 10px rgba(255, 0, 255, 0.7); }
-        .text-glow-red { text-shadow: 0 0 10px rgba(255, 0, 60, 0.7); }
-        
-        /* Minimal Inputs */
-        input, select, textarea { 
-            background: transparent !important; 
-            border: 1px solid #333 !important; 
-            color: #fff !important; 
-            transition: all 0.2s ease;
-        }
-        input:focus, select:focus, textarea:focus {
-            border-color: #00f3ff !important;
-            box-shadow: 0 0 10px rgba(0,243,255,0.2) !important;
-            outline: none !important;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #18181b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="text-zinc-100 min-h-screen flex flex-col">
 
-    <header class="border-b border-zinc-900 sticky top-0 z-50 px-6 py-4 flex flex-col xl:flex-row justify-between items-center gap-6 bg-dark/90 backdrop-blur-md">
+    <header class="border-b border-zinc-800 bg-zinc-950/80 backdrop-blur sticky top-0 z-50 px-6 py-4 flex flex-col xl:flex-row justify-between items-center gap-4">
         <div class="flex items-center gap-3">
-            <h1 class="text-xl font-bold tracking-widest uppercase mono text-white">
-                QUANT<span class="text-neon-cyan text-glow-cyan">JOURNAL</span>
-            </h1>
+            <div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 p-2 rounded-lg">
+                <i data-lucide="terminal" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-wider uppercase mono text-white">QuantJournal <span class="text-emerald-500">// v2.0</span></h1>
+                <p class="text-xs text-zinc-400">Trading Log, Money Management & Risk Analytics</p>
+            </div>
         </div>
         
-        <nav class="flex flex-wrap gap-2 justify-center">
-            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="px-4 py-2 text-sm font-semibold tracking-wide uppercase transition-all mono text-neon-cyan shadow-neon-cyan border border-neon-cyan">
-                Board
+        <nav class="flex flex-wrap bg-zinc-900 p-1 rounded-xl border border-zinc-800 justify-center">
+            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 bg-zinc-800 text-white border border-zinc-700">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Board
             </button>
-            <button onclick="switchTab('log')" id="tab-log" class="px-4 py-2 text-sm font-semibold tracking-wide uppercase transition-all mono text-zinc-500 hover:text-white border border-transparent">
-                Logs
+            <button onclick="switchTab('log')" id="tab-log" class="px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 text-zinc-400 hover:text-white transition-all">
+                <i data-lucide="list-video" class="w-4 h-4"></i> Logs
             </button>
-            <button onclick="switchTab('add')" id="tab-add" class="px-4 py-2 text-sm font-semibold tracking-wide uppercase transition-all mono text-zinc-500 hover:text-white border border-transparent">
-                Saisie
+            <button onclick="switchTab('add')" id="tab-add" class="px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 text-zinc-400 hover:text-white transition-all">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> Saisie
             </button>
-            <button onclick="switchTab('mm')" id="tab-mm" class="px-4 py-2 text-sm font-semibold tracking-wide uppercase transition-all mono text-zinc-500 hover:text-white border border-transparent">
-                Money Mgmt
+            <button onclick="switchTab('mm')" id="tab-mm" class="px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 text-zinc-400 hover:text-white transition-all">
+                <i data-lucide="shield" class="w-4 h-4"></i> Money Mgmt
             </button>
-            <button onclick="switchTab('risk')" id="tab-risk" class="px-4 py-2 text-sm font-semibold tracking-wide uppercase transition-all mono text-zinc-500 hover:text-white border border-transparent">
-                Risk & Proba
+            <button onclick="switchTab('risk')" id="tab-risk" class="px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 text-zinc-400 hover:text-white transition-all">
+                <i data-lucide="calculator" class="w-4 h-4"></i> Projections
             </button>
         </nav>
     </header>
 
-    <main class="flex-1 p-6 max-w-7xl mx-auto w-full">
+    <main class="flex-1 p-6 max-w-7xl mx-auto w-full transition-all">
         
-        <section id="content-dashboard" class="space-y-8 block">
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-                <div class="border-l-2 border-neon-cyan pl-4">
-                    <p class="text-xs uppercase tracking-widest text-zinc-500">PnL Net</p>
-                    <p id="metric-pnl" class="text-3xl font-bold mt-1 mono text-neon-cyan text-glow-cyan">0.00</p>
+        <section id="content-dashboard" class="space-y-6">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm">
+                    <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">PnL Net Total</p>
+                    <p id="metric-pnl" class="text-2xl font-bold mt-1 mono text-zinc-100">0.00 €</p>
                 </div>
-                <div class="border-l-2 border-neon-fuchsia pl-4">
-                    <p class="text-xs uppercase tracking-widest text-zinc-500">Win Rate</p>
-                    <p id="metric-winrate" class="text-3xl font-bold mt-1 mono text-white">0.0%</p>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm">
+                    <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Win Rate</p>
+                    <p id="metric-winrate" class="text-2xl font-bold mt-1 mono text-zinc-100">0.0%</p>
                 </div>
-                <div class="border-l-2 border-zinc-700 pl-4">
-                    <p class="text-xs uppercase tracking-widest text-zinc-500">Profit Factor</p>
-                    <p id="metric-pf" class="text-3xl font-bold mt-1 mono text-white">0.00</p>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm">
+                    <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Profit Factor</p>
+                    <p id="metric-pf" class="text-2xl font-bold mt-1 mono text-zinc-100">0.00</p>
                 </div>
-                <div class="border-l-2 border-zinc-700 pl-4">
-                    <p class="text-xs uppercase tracking-widest text-zinc-500">Total Trades</p>
-                    <p id="metric-total" class="text-3xl font-bold mt-1 mono text-white">0</p>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm">
+                    <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">R-Multiple Moyen</p>
+                    <p id="metric-rmultiple" class="text-2xl font-bold mt-1 mono text-zinc-100">0.00R</p>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm col-span-2 md:col-span-1">
+                    <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Total Trades</p>
+                    <p id="metric-total" class="text-2xl font-bold mt-1 mono text-zinc-100">0</p>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div class="lg:col-span-2 border border-zinc-900 p-4 relative">
-                    <div class="absolute top-0 left-0 w-2 h-2 bg-neon-cyan shadow-neon-cyan"></div>
-                    <h3 class="text-xs uppercase tracking-widest text-zinc-500 mb-4">Courbe de Capital</h3>
-                    <div class="h-80 w-full"><canvas id="chart-equity"></canvas></div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 lg:col-span-2">
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-4 flex items-center gap-2">
+                        <i data-lucide="trending-up" class="w-4 h-4 text-emerald-500"></i> Courbe de Capital Cumulée
+                    </h3>
+                    <div class="h-72 w-full"><canvas id="chart-equity"></canvas></div>
                 </div>
-                <div class="border border-zinc-900 p-4 relative">
-                    <div class="absolute top-0 left-0 w-2 h-2 bg-neon-fuchsia shadow-neon-fuchsia"></div>
-                    <h3 class="text-xs uppercase tracking-widest text-zinc-500 mb-4">Biais Dominants</h3>
-                    <div class="h-80 w-full flex items-center justify-center"><canvas id="chart-emotions"></canvas></div>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-4 flex items-center gap-2">
+                        <i data-lucide="brain" class="w-4 h-4 text-purple-400"></i> Biais Psychologiques
+                    </h3>
+                    <div class="h-72 w-full flex items-center justify-center"><canvas id="chart-emotions"></canvas></div>
                 </div>
             </div>
         </section>
 
-        <section id="content-log" class="space-y-6 hidden">
-            <div class="flex justify-between items-end border-b border-zinc-900 pb-4">
-                <h3 class="text-lg font-bold uppercase mono tracking-widest text-white">Historique <span class="text-neon-fuchsia text-glow-fuchsia">Brut</span></h3>
-                <button onclick="clearAllTrades()" class="text-xs uppercase tracking-widest text-neon-red hover:text-white transition-colors">
-                    [ Purger la base ]
-                </button>
+        <section id="content-log" class="space-y-4 hidden">
+            <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 flex justify-between items-center">
+                <h3 class="font-semibold text-zinc-200">Historique</h3>
+                <button onclick="clearAllTrades()" class="px-3 py-2 bg-rose-500/10 border border-rose-500/20 text-rose-500 text-sm rounded-lg flex items-center gap-2"><i data-lucide="trash-2" class="w-4 h-4"></i> Purger</button>
             </div>
-            <div class="overflow-x-auto">
+            <div class="bg-zinc-900 border border-zinc-800 rounded-xl overflow-x-auto shadow-sm">
                 <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-zinc-800 text-xs text-zinc-500 uppercase tracking-widest">
-                            <th class="py-4 font-normal">Date</th>
-                            <th class="py-4 font-normal">Actif</th>
-                            <th class="py-4 font-normal text-right">PnL Net</th>
-                            <th class="py-4 font-normal text-center">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="trade-table-body" class="divide-y divide-zinc-900 text-sm mono">
-                        </tbody>
+                    <thead><tr class="border-b border-zinc-800 bg-zinc-950 text-xs text-zinc-400 uppercase tracking-wider"><th class="p-4">Date</th><th class="p-4">Actif</th><th class="p-4 text-right">PnL Net</th><th class="p-4 text-center">X</th></tr></thead>
+                    <tbody id="trade-table-body" class="divide-y divide-zinc-800 text-sm mono"></tbody>
                 </table>
             </div>
         </section>
 
-        <section id="content-add" class="grid grid-cols-1 lg:grid-cols-2 gap-8 hidden">
-            <div class="border border-zinc-900 p-6 relative">
-                <div class="absolute top-0 left-0 w-2 h-2 bg-neon-cyan shadow-neon-cyan"></div>
-                <h3 class="text-xs uppercase tracking-widest text-zinc-500 mb-6">Saisie Manuelle</h3>
-                <form id="trade-form" onsubmit="handleFormSubmit(event)" class="grid grid-cols-2 gap-6">
-                    <div class="col-span-2">
-                        <label class="block text-xs uppercase tracking-widest text-zinc-600 mb-2">Actif</label>
-                        <input type="text" id="form-asset" required class="w-full px-4 py-2 font-mono uppercase" placeholder="BTCUSDT">
-                    </div>
-                    <div>
-                        <label class="block text-xs uppercase tracking-widest text-zinc-600 mb-2">Direction</label>
-                        <select id="form-direction" class="w-full px-4 py-2 font-mono">
-                            <option value="LONG">LONG</option>
-                            <option value="SHORT">SHORT</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs uppercase tracking-widest text-zinc-600 mb-2">Taille</label>
-                        <input type="number" step="any" id="form-size" required class="w-full px-4 py-2 font-mono" placeholder="0.00">
-                    </div>
-                    <div>
-                        <label class="block text-xs uppercase tracking-widest text-zinc-600 mb-2">Prix Entrée</label>
-                        <input type="number" step="any" id="form-entry" required class="w-full px-4 py-2 font-mono" placeholder="0.00">
-                    </div>
-                    <div>
-                        <label class="block text-xs uppercase tracking-widest text-zinc-600 mb-2">Prix Sortie</label>
-                        <input type="number" step="any" id="form-exit" required class="w-full px-4 py-2 font-mono" placeholder="0.00">
-                    </div>
-                    <div class="col-span-2 mt-4">
-                        <button type="submit" class="w-full py-3 border border-neon-cyan text-neon-cyan font-mono uppercase tracking-widest hover:bg-neon-cyan hover:text-dark transition-all">
-                            Enregistrer Trade
-                        </button>
-                    </div>
+        <section id="content-add" class="grid grid-cols-1 lg:grid-cols-2 gap-6 hidden">
+             <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
+                <h3 class="font-semibold text-zinc-200 border-b border-zinc-800 pb-2 flex items-center gap-2"><i data-lucide="edit-3" class="w-4 h-4 text-emerald-500"></i> Log Manuel</h3>
+                <form id="trade-form" onsubmit="handleFormSubmit(event)" class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2"><label class="block text-xs text-zinc-400 uppercase mb-1">Actif</label><input type="text" id="form-asset" required class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm uppercase"></div>
+                    <div><label class="block text-xs text-zinc-400 uppercase mb-1">Direction</label><select id="form-direction" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></div>
+                    <div><label class="block text-xs text-zinc-400 uppercase mb-1">Taille</label><input type="number" step="any" id="form-size" required class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"></div>
+                    <div><label class="block text-xs text-zinc-400 uppercase mb-1">Entrée</label><input type="number" step="any" id="form-entry" required class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"></div>
+                    <div><label class="block text-xs text-zinc-400 uppercase mb-1">Sortie</label><input type="number" step="any" id="form-exit" required class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"></div>
+                    <div class="col-span-2"><button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-semibold text-sm rounded-lg">Sauvegarder</button></div>
                 </form>
             </div>
-
-            <div class="border border-zinc-900 p-6 relative flex flex-col justify-between">
-                <div class="absolute top-0 left-0 w-2 h-2 bg-neon-fuchsia shadow-neon-fuchsia"></div>
+            <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex flex-col justify-between">
                 <div>
-                    <h3 class="text-xs uppercase tracking-widest text-zinc-500 mb-4">Import Data Brut (CSV)</h3>
-                    <p class="text-[10px] text-zinc-600 font-mono mb-2">Format: Date, Actif, Direction, Qté, Entrée, Sortie, PnL, Biais</p>
-                    <textarea id="csv-paste-area" rows="8" placeholder="Coller les données..." class="w-full p-4 font-mono text-xs"></textarea>
+                    <h3 class="font-semibold text-zinc-200 border-b border-zinc-800 pb-2 flex items-center gap-2"><i data-lucide="upload-cloud" class="w-4 h-4 text-blue-400"></i> Import Brut (CSV)</h3>
+                    <textarea id="csv-paste-area" rows="8" placeholder="Date, Actif, LONG/SHORT, Qté, Entrée, Sortie, PnL, Biais" class="w-full mt-4 bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-xs mono text-zinc-100"></textarea>
                 </div>
-                <button onclick="processPasteImport()" class="w-full mt-6 py-3 border border-neon-fuchsia text-neon-fuchsia font-mono uppercase tracking-widest hover:bg-neon-fuchsia hover:text-dark transition-all">
-                    Injecter Données
-                </button>
+                <button onclick="processPasteImport()" class="w-full mt-4 py-2.5 bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 font-medium text-sm rounded-lg">Injecter</button>
             </div>
         </section>
 
-        <section id="content-mm" class="space-y-8 hidden">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div>
-                    <label class="block text-xs uppercase tracking-widest text-zinc-600 mb-2">Capital Max (HWM)</label>
-                    <input type="number" id="mm-cap-max" value="10000" oninput="renderMMTable()" class="w-full px-4 py-3 text-2xl font-bold mono text-neon-cyan border-b border-zinc-800">
+        <section id="content-mm" class="space-y-6 hidden">
+            <div class="bg-blue-500/10 border border-blue-500/20 p-4 rounded-xl">
+                <h2 class="text-blue-400 font-semibold flex items-center gap-2"><i data-lucide="shield-alert" class="w-5 h-5"></i> Gestionnaire de Paliers (Drawdown Defense)</h2>
+                <p class="text-sm text-zinc-400 mt-1">Protège ton capital mathématiquement. Renseigne ton plus haut capital atteint (High Water Mark). Le système ajuste ton risque autorisé par trade en fonction de ton drawdown actuel.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-xl">
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-2">Capital Max Atteint (€)</label>
+                    <input type="number" id="mm-cap-max" value="10000" oninput="renderMMTable()" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-4 py-3 text-lg font-bold mono text-emerald-400 focus:outline-none focus:border-emerald-500">
+                    <p class="text-[10px] text-zinc-500 mt-2">Mettre à jour après chaque nouveau pic d'équité.</p>
                 </div>
-                <div>
-                    <label class="block text-xs uppercase tracking-widest text-zinc-600 mb-2">Capital Actuel</label>
-                    <input type="number" id="mm-cap-actuel" value="9800" oninput="renderMMTable()" class="w-full px-4 py-3 text-2xl font-bold mono text-white border-b border-zinc-800">
+                <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-xl">
+                    <label class="block text-xs font-semibold text-zinc-400 uppercase mb-2">Capital Actuel (€)</label>
+                    <input type="number" id="mm-cap-actuel" value="9800" oninput="renderMMTable()" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-4 py-3 text-lg font-bold mono text-zinc-100 focus:outline-none focus:border-blue-500">
+                    <p class="text-[10px] text-zinc-500 mt-2">Permet de surligner ton palier de risque actuel.</p>
                 </div>
-                <div class="flex flex-col justify-end pb-2">
-                    <p class="text-xs uppercase tracking-widest text-zinc-500">Risque Alloué</p>
-                    <div class="flex items-baseline gap-2">
-                        <p id="mm-risk-result" class="text-4xl font-bold mono text-neon-fuchsia text-glow-fuchsia">0.00</p>
-                        <p id="mm-risk-percent" class="text-sm mono text-zinc-500">0.00%</p>
-                    </div>
+                <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-xl flex flex-col justify-center items-center">
+                    <p class="text-xs font-semibold text-zinc-400 uppercase">Risque Conseillé (Prochain Trade)</p>
+                    <p id="mm-risk-result" class="text-3xl font-bold mono text-white mt-1">0.00 €</p>
+                    <p id="mm-risk-percent" class="text-sm font-medium mono text-blue-400">0.00% du capital</p>
                 </div>
             </div>
 
-            <div class="overflow-x-auto border border-zinc-900 mt-8">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-zinc-950 text-xs text-zinc-600 uppercase tracking-widest border-b border-zinc-900">
-                            <th class="p-4 font-normal">Niveau</th>
-                            <th class="p-4 font-normal">Drawdown</th>
-                            <th class="p-4 font-normal">Risque (%)</th>
-                            <th class="p-4 font-normal text-right">Plancher</th>
-                            <th class="p-4 font-normal text-right">Plafond</th>
-                            <th class="p-4 font-normal text-right text-neon-cyan">Max Risque</th>
-                        </tr>
-                    </thead>
-                    <tbody id="mm-table-body" class="divide-y divide-zinc-900 text-sm mono">
-                        </tbody>
-                </table>
+            <div class="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-zinc-800 bg-zinc-950 text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                                <th class="p-4">Palier</th>
+                                <th class="p-4">Drawdown (%)</th>
+                                <th class="p-4">Risque alloué (%)</th>
+                                <th class="p-4 text-right">Seuil Plancher (€)</th>
+                                <th class="p-4 text-right">Seuil Plafond (€)</th>
+                                <th class="p-4 text-right bg-zinc-950/50">Risque / Trade (€)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mm-table-body" class="divide-y divide-zinc-800 text-sm mono">
+                            </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
-        <section id="content-risk" class="grid grid-cols-1 lg:grid-cols-2 gap-8 hidden">
-            <div class="border border-zinc-900 p-6 relative">
-                <div class="absolute top-0 left-0 w-2 h-2 bg-neon-lime"></div>
-                <h3 class="text-xs uppercase tracking-widest text-zinc-500 mb-6">Modèle Mathématique</h3>
-                
-                <div class="grid grid-cols-2 gap-6 mb-8">
-                    <div>
-                        <label class="block text-xs uppercase tracking-widest text-zinc-600 mb-2">Win Rate (%)</label>
-                        <input type="number" id="risk-winrate" value="45" oninput="calcRiskStats()" class="w-full px-4 py-2 font-mono">
+        <section id="content-risk" class="space-y-6 hidden">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl space-y-5">
+                    <h3 class="font-semibold text-zinc-200 border-b border-zinc-800 pb-2 flex items-center gap-2">
+                        <i data-lucide="dices" class="w-4 h-4 text-purple-400"></i> Probabilités & Espérance (EV)
+                    </h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-zinc-400 uppercase mb-1">Win Rate (%)</label>
+                            <input type="number" id="risk-winrate" value="45" oninput="calcRiskStats()" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-100">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 uppercase mb-1">Ratio Risk:Reward (1:X)</label>
+                            <input type="number" id="risk-rr" value="2" step="0.1" oninput="calcRiskStats()" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-100">
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs uppercase tracking-widest text-zinc-600 mb-2">Risk:Reward (1:X)</label>
-                        <input type="number" id="risk-rr" value="2" step="0.1" oninput="calcRiskStats()" class="w-full px-4 py-2 font-mono">
+                    
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-lg p-4 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-zinc-400 uppercase">Espérance Mathématique (EV)</span>
+                            <span id="stat-ev" class="font-bold mono text-emerald-400">+0.35R</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-zinc-400 uppercase">Critère de Kelly (Risque Max)</span>
+                            <span id="stat-kelly" class="font-bold mono text-blue-400">17.5%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-zinc-400 uppercase">Série de pertes (Proba > 5%)</span>
+                            <span id="stat-losing-streak" class="font-bold mono text-rose-400">5 trades</span>
+                        </div>
                     </div>
-                </div>
-                
-                <div class="space-y-4 font-mono text-sm">
-                    <div class="flex justify-between items-end border-b border-zinc-900 pb-2">
-                        <span class="text-zinc-500 uppercase">Espérance (EV)</span>
-                        <span id="stat-ev" class="text-xl font-bold">0.00R</span>
-                    </div>
-                    <div class="flex justify-between items-end border-b border-zinc-900 pb-2">
-                        <span class="text-zinc-500 uppercase">Critère Kelly (Max)</span>
-                        <span id="stat-kelly" class="text-xl font-bold">0.0%</span>
-                    </div>
-                    <div class="flex justify-between items-end pb-2">
-                        <span class="text-zinc-500 uppercase">Série perdante (P > 5%)</span>
-                        <span id="stat-losing-streak" class="text-xl font-bold text-neon-fuchsia">0 trades</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="border border-zinc-900 p-6 relative">
-                <div class="absolute top-0 left-0 w-2 h-2 bg-neon-cyan"></div>
-                <h3 class="text-xs uppercase tracking-widest text-zinc-500 mb-6">Croissance & Payouts</h3>
-                
-                <div class="grid grid-cols-2 gap-4 mb-6">
-                    <div>
-                        <label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-1">Capital Départ</label>
-                        <input type="number" id="proj-cap" value="10000" oninput="calcProjections()" class="w-full px-3 py-1 font-mono text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-1">Rendement/Mois (%)</label>
-                        <input type="number" id="proj-return" value="5" step="0.1" oninput="calcProjections()" class="w-full px-3 py-1 font-mono text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-1">Retrait Fixe</label>
-                        <input type="number" id="proj-payout-amt" value="0" oninput="calcProjections()" class="w-full px-3 py-1 font-mono text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-1">Fréq. (Mois)</label>
-                        <input type="number" id="proj-payout-freq" value="1" min="1" oninput="calcProjections()" class="w-full px-3 py-1 font-mono text-sm">
-                    </div>
+                    <p class="text-[10px] text-zinc-500 leading-relaxed">
+                        *L'EV indique combien d'unités de risque (R) tu gagnes en moyenne par trade. Si EV < 0, la stratégie est perdante mathématiquement.<br>
+                        *Le Critère de Kelly indique le % MAX absolu à risquer. En pratique, divise ce chiffre par 2 ou 4 pour éviter des drawdowns violents.
+                    </p>
                 </div>
 
-                <div class="flex justify-between items-end mb-4">
-                    <span class="text-xs uppercase tracking-widest text-zinc-500">Total Retraits (1 an)</span>
-                    <span id="proj-total-payouts" class="text-lg font-bold mono text-neon-cyan text-glow-cyan">0.00</span>
+                <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl space-y-4">
+                    <h3 class="font-semibold text-zinc-200 border-b border-zinc-800 pb-2 flex items-center gap-2">
+                        <i data-lucide="banknote" class="w-4 h-4 text-emerald-400"></i> Simulateur Croissance & Retraits
+                    </h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-zinc-400 uppercase mb-1">Capital Départ (€)</label>
+                            <input type="number" id="proj-cap" value="10000" oninput="calcProjections()" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 uppercase mb-1">Rendement Mensuel (%)</label>
+                            <input type="number" id="proj-return" value="5" step="0.1" oninput="calcProjections()" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 uppercase mb-1">Montant Retrait (€)</label>
+                            <input type="number" id="proj-payout-amt" value="0" oninput="calcProjections()" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 uppercase mb-1">Fréquence (Tous les X mois)</label>
+                            <input type="number" id="proj-payout-freq" value="1" min="1" oninput="calcProjections()" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                    </div>
+                    <div class="h-48 w-full mt-4">
+                        <canvas id="chart-projection"></canvas>
+                    </div>
+                    <div class="flex justify-between bg-emerald-500/10 border border-emerald-500/20 p-3 rounded-lg mt-2">
+                        <span class="text-xs text-emerald-500 uppercase font-bold">Total Retraits (1 an)</span>
+                        <span id="proj-total-payouts" class="font-bold mono text-emerald-400">0.00 €</span>
+                    </div>
                 </div>
-                
-                <div class="h-40 w-full"><canvas id="chart-projection"></canvas></div>
             </div>
         </section>
 
     </main>
 
     <script>
-        // INIT DATABASE
-        const db = new Dexie("QuantJournalNeon");
-        db.version(1).stores({ trades: '++id, date, asset, direction, pnl, tag' });
-        
-        let allTrades = [];
-        let charts = { eq: null, em: null, proj: null };
+        const db = new Dexie("TradingJournalDB2");
+        db.version(1).stores({ trades: '++id, date, asset, direction, pnl, rMultiple, tag' });
+        let allTrades = [], charts = {};
 
+        // Configuration du Money Management (Paliers par défaut)
+        // Palier 0 = Normal. Négatif = Drawdown.
         let mmTiers = [
-            { level: 1, ddMin: 0, ddMax: 0, riskPct: 1.00 },
-            { level: 0, ddMin: -2, ddMax: 0, riskPct: 0.50 },
-            { level: -1, ddMin: -5, ddMax: -2, riskPct: 0.25 },
-            { level: -2, ddMin: -10, ddMax: -5, riskPct: 0.15 },
-            { level: -3, ddMin: -50, ddMax: -10, riskPct: 0.05 }
+            { level: 1, ddMin: 0, ddMax: 0, riskPct: 1.00 },     // Mode Agressif (Optionnel, au dessus du HWM)
+            { level: 0, ddMin: -2, ddMax: 0, riskPct: 0.50 },    // Normal (0 à -2% DD)
+            { level: -1, ddMin: -5, ddMax: -2, riskPct: 0.25 },  // Alerte (-2 à -5% DD)
+            { level: -2, ddMin: -10, ddMax: -5, riskPct: 0.15 }, // Danger (-5 à -10% DD)
+            { level: -3, ddMin: -50, ddMax: -10, riskPct: 0.05 } // Survie (Sous -10% DD)
         ];
 
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
-            Chart.defaults.color = '#52525b';
-            Chart.defaults.font.family = "'JetBrains Mono', monospace";
-            
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            if(document.getElementById('form-date')) document.getElementById('form-date').value = now.toISOString().slice(0,16);
             refreshData();
             renderMMTable();
             calcRiskStats();
             calcProjections();
         });
 
-        // ----------------------------------------------------
-        // FAIL-SAFE TAB SWITCHER (Le bug originel est corrigé ici)
-        // ----------------------------------------------------
-        function switchTab(target) {
-            try {
-                const tabs = ['dashboard', 'log', 'add', 'mm', 'risk'];
-                
-                // Reset all
-                tabs.forEach(t => {
-                    const contentEl = document.getElementById(`content-${t}`);
-                    const btnEl = document.getElementById(`tab-${t}`);
-                    
-                    if (contentEl) {
-                        contentEl.classList.add('hidden');
-                        contentEl.classList.remove('block', 'grid');
-                    }
-                    if (btnEl) {
-                        btnEl.className = "px-4 py-2 text-sm font-semibold tracking-wide uppercase transition-all mono text-zinc-600 hover:text-white border border-transparent";
-                    }
-                });
-
-                // Activate target
-                const activeContent = document.getElementById(`content-${target}`);
-                const activeBtn = document.getElementById(`tab-${target}`);
-                
-                if (activeContent) {
-                    activeContent.classList.remove('hidden');
-                    // Add grid class if it's a grid container
-                    if(target === 'add' || target === 'risk') {
-                        activeContent.classList.add('grid');
-                    } else {
-                        activeContent.classList.add('block');
-                    }
-                }
-                
-                if (activeBtn) {
-                    activeBtn.className = "px-4 py-2 text-sm font-semibold tracking-wide uppercase transition-all mono text-neon-cyan shadow-neon-cyan border border-neon-cyan";
-                }
-
-                // Safely resize charts
-                setTimeout(() => {
-                    Object.values(charts).forEach(c => {
-                        if (c && typeof c.resize === 'function') c.resize();
-                    });
-                }, 50);
-
-            } catch (err) {
-                console.error("Tab switch error:", err);
-            }
+        function switchTab(tabName) {
+            ['dashboard', 'log', 'add', 'mm', 'risk'].forEach(t => {
+                document.getElementById(`content-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).className = "px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 text-zinc-400 hover:text-white transition-all";
+            });
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabName}`).className = "px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 bg-zinc-800 text-white border border-zinc-700 shadow-sm";
+            setTimeout(() => { Object.values(charts).forEach(c => c && c.resize()); }, 50);
         }
 
-        // ----------------------------------------------------
-        // DATA HANDLING
-        // ----------------------------------------------------
+        /* ================= DATABASE & DASHBOARD CORE ================= */
         async function handleFormSubmit(e) {
             e.preventDefault();
-            const asset = document.getElementById('form-asset').value.trim().toUpperCase();
-            const direction = document.getElementById('form-direction').value;
-            const size = parseFloat(document.getElementById('form-size').value);
-            const entry = parseFloat(document.getElementById('form-entry').value);
-            const exit = parseFloat(document.getElementById('form-exit').value);
-            
+            const getVal = id => document.getElementById(id).value;
+            const size = parseFloat(getVal('form-size')), entry = parseFloat(getVal('form-entry')), exit = parseFloat(getVal('form-exit'));
+            const direction = getVal('form-direction');
             const pnl = direction === 'LONG' ? (exit - entry) * size : (entry - exit) * size;
-            const dateStr = new Date().toISOString();
-
-            await db.trades.add({ date: dateStr, asset, direction, pnl, tag: 'Discipline' });
-            document.getElementById('trade-form').reset();
             
-            await refreshData();
-            switchTab('dashboard');
+            await db.trades.add({ date: new Date().toISOString(), asset: getVal('form-asset').trim().toUpperCase(), direction, size, entry, exit, pnl, tag: 'Discipline' });
+            document.getElementById('trade-form').reset();
+            await refreshData(); switchTab('dashboard');
         }
 
         async function processPasteImport() {
             const lines = document.getElementById('csv-paste-area').value.split('\n');
-            let count = 0;
             for (let line of lines) {
                 if (!line.trim()) continue;
                 const i = line.split(/[;,\t]/);
                 if (i.length < 6) continue;
-                
                 const direction = i[2].trim().toUpperCase();
                 const size = parseFloat(i[3]), entry = parseFloat(i[4]), exit = parseFloat(i[5]);
-                const pnl = i[6] ? parseFloat(i[6].replace(',','.')) : ((direction === 'LONG' ? (exit - entry) : (entry - exit)) * size);
-                
-                await db.trades.add({ date: i[0], asset: i[1].toUpperCase(), direction, pnl, tag: i[7] ? i[7].trim() : 'System' });
-                count++;
+                const pnl = i[6] ? parseFloat(i[6]) : ((direction === 'LONG' ? (exit - entry) : (entry - exit)) * size);
+                await db.trades.add({ date: i[0], asset: i[1].toUpperCase(), direction, size, entry, exit, pnl, tag: i[7]||'Discipline' });
             }
             document.getElementById('csv-paste-area').value = '';
-            if(count > 0) { await refreshData(); switchTab('dashboard'); }
+            await refreshData(); switchTab('dashboard');
         }
 
-        async function clearAllTrades() {
-            if(confirm("Action radicale : Purger la base de données ?")) {
-                await db.trades.clear();
-                await refreshData();
-            }
-        }
+        async function clearAllTrades() { if(confirm("Tout purger ?")) { await db.trades.clear(); await refreshData(); } }
 
         async function refreshData() {
             allTrades = (await db.trades.toArray()).sort((a,b) => new Date(a.date) - new Date(b.date));
-            
             let wins = 0, grossLoss = 0, grossProfit = 0, totalPnl = 0;
             allTrades.forEach(t => {
                 totalPnl += t.pnl;
-                if(t.pnl > 0) { wins++; grossProfit += t.pnl; } else { grossLoss += Math.abs(t.pnl); }
+                if(t.pnl > 0) { wins++; grossProfit += t.pnl; } else grossLoss += Math.abs(t.pnl);
             });
-
-            // UI Metrics
-            const pnlEl = document.getElementById('metric-pnl');
-            pnlEl.innerText = totalPnl.toFixed(2);
-            pnlEl.className = `text-3xl font-bold mt-1 mono ${totalPnl >= 0 ? 'text-neon-cyan text-glow-cyan' : 'text-neon-red text-glow-red'}`;
-            
+            document.getElementById('metric-pnl').innerText = totalPnl.toFixed(2) + " €";
             document.getElementById('metric-total').innerText = allTrades.length;
             document.getElementById('metric-winrate').innerText = allTrades.length ? ((wins/allTrades.length)*100).toFixed(1) + "%" : "0.0%";
-            document.getElementById('metric-pf').innerText = allTrades.length ? (grossLoss === 0 ? grossProfit : grossProfit/grossLoss).toFixed(2) : "0.00";
+            document.getElementById('metric-pf').innerText = allTrades.length ? (grossLoss===0 ? grossProfit : grossProfit/grossLoss).toFixed(2) : "0.00";
 
-            // UI Table
-            const body = document.getElementById('trade-table-body');
-            body.innerHTML = '';
+            const body = document.getElementById('trade-table-body'); body.innerHTML = '';
             [...allTrades].reverse().forEach(t => {
-                const isWin = t.pnl >= 0;
-                body.innerHTML += `
-                    <tr class="hover:bg-zinc-900/30 transition-colors">
-                        <td class="py-3 text-zinc-500">${t.date.slice(0,10)}</td>
-                        <td class="py-3 font-bold text-white">${t.asset}</td>
-                        <td class="py-3 text-right font-bold ${isWin ? 'text-neon-cyan' : 'text-neon-red'}">${isWin?'+':''}${t.pnl.toFixed(2)}</td>
-                        <td class="py-3 text-center">-</td>
-                    </tr>
-                `;
+                body.innerHTML += `<tr class="border-b border-zinc-800/60 hover:bg-zinc-900/40"><td class="p-4">${t.date.slice(0,10)}</td><td class="p-4 font-bold">${t.asset}</td><td class="p-4 text-right ${t.pnl>=0?'text-emerald-500':'text-rose-500'}">${t.pnl>=0?'+':''}${t.pnl.toFixed(2)} €</td><td class="p-4 text-center">-</td></tr>`;
             });
-
             buildCharts();
         }
 
-        // ----------------------------------------------------
-        // CHARTS LOGIC (NEON THEMED)
-        // ----------------------------------------------------
         function buildCharts() {
             if(charts.eq) charts.eq.destroy();
-            if(charts.em) charts.em.destroy();
-            
-            if (allTrades.length === 0) return;
-
-            let eqData = [0], cur = 0, labels = ['0'];
-            let emData = {};
-
-            allTrades.forEach((t, i) => { 
-                cur += t.pnl; 
-                eqData.push(cur); 
-                labels.push(`${i+1}`); 
-                emData[t.tag] = (emData[t.tag] || 0) + 1; // Count logic
-            });
-
-            // Equity Curve
-            const ctxEq = document.getElementById('chart-equity');
-            charts.eq = new Chart(ctxEq, {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        data: eqData,
-                        borderColor: cur >= 0 ? '#00f3ff' : '#ff003c',
-                        borderWidth: 2,
-                        tension: 0,
-                        pointRadius: 0,
-                        pointHitRadius: 10
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { display: false },
-                        y: { grid: { color: '#111' }, border: { display: false } }
-                    }
-                }
-            });
-
-            // Emotions Doughnut
-            const ctxEm = document.getElementById('chart-emotions');
-            charts.em = new Chart(ctxEm, {
-                type: 'doughnut',
-                data: {
-                    labels: Object.keys(emData),
-                    datasets: [{
-                        data: Object.values(emData),
-                        backgroundColor: ['#ff00ff', '#00f3ff', '#39ff14', '#ff003c', '#52525b'],
-                        borderWidth: 0,
-                        hoverOffset: 4
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    cutout: '80%',
-                    plugins: { legend: { position: 'right', labels: { color: '#a1a1aa' } } }
-                }
+            let eqData = [0], cur = 0; const eqLabels = ['Début'];
+            allTrades.forEach((t, i) => { cur += t.pnl; eqData.push(cur); eqLabels.push(`T${i+1}`); });
+            charts.eq = new Chart(document.getElementById('chart-equity'), {
+                type: 'line', data: { labels: eqLabels, datasets: [{ data: eqData, borderColor: cur>=0?'#10b981':'#f43f5e', backgroundColor:'rgba(16,185,129,0.05)', borderWidth: 2, tension: 0.1, fill:true }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}}, scales: {x: {display:false}, y: {grid: {color: '#18181b'}}} }
             });
         }
 
-        // ----------------------------------------------------
-        // MONEY MANAGEMENT (DRAWDOWN DEFENSE)
-        // ----------------------------------------------------
+        /* ================= MONEY MANAGEMENT LOGIC ================= */
         function updateTierRisk(index, val) { mmTiers[index].riskPct = parseFloat(val); renderMMTable(); }
 
         function renderMMTable() {
@@ -533,60 +363,68 @@
             const body = document.getElementById('mm-table-body');
             body.innerHTML = '';
 
-            let activeRisk = 0;
-            let activePct = 0;
+            let activeRiskEuro = 0;
+            let activeRiskPct = 0;
 
             mmTiers.forEach((tier, i) => {
+                // Calculation relative to Cap Max
                 const seuilHaut = capMax * (1 + (tier.ddMax / 100));
-                const seuilBas = tier.level === 1 ? capMax * 10 : capMax * (1 + (tier.ddMin / 100));
+                const seuilBas = tier.level === 1 ? capMax * 10 : capMax * (1 + (tier.ddMin / 100)); // Level 1 is infinite upside
 
+                // Check if current capital falls in this tier
                 let isActive = false;
                 if (tier.level === 1 && capActuel >= capMax) isActive = true;
                 else if (capActuel < seuilHaut && capActuel >= seuilBas) isActive = true;
-                else if (tier.level === -3 && capActuel < seuilHaut) isActive = true;
+                else if (tier.level === -3 && capActuel < seuilHaut) isActive = true; // Catch all bottom
 
-                if (isActive) { 
-                    activeRisk = capActuel * (tier.riskPct / 100); 
-                    activePct = tier.riskPct; 
-                }
+                const riskEuro = capActuel * (tier.riskPct / 100);
+                if (isActive) { activeRiskEuro = riskEuro; activeRiskPct = tier.riskPct; }
 
-                const trClass = isActive ? "bg-zinc-900/50 border-l-2 border-neon-fuchsia" : "";
-                
+                const rowClass = isActive ? "bg-blue-500/10 border-l-4 border-l-blue-500" : "border-b border-zinc-800/60";
+                const tierColor = tier.level > 0 ? "text-emerald-400" : tier.level === 0 ? "text-zinc-300" : tier.level === -1 ? "text-yellow-400" : tier.level === -2 ? "text-orange-500" : "text-rose-500 font-bold";
+
                 body.innerHTML += `
-                    <tr class="${trClass}">
-                        <td class="p-4 ${isActive ? 'text-white font-bold' : 'text-zinc-600'}">Lvl ${tier.level}</td>
-                        <td class="p-4 text-zinc-500">${tier.ddMin}% : ${tier.ddMax}%</td>
+                    <tr class="${rowClass}">
+                        <td class="p-4 font-bold ${tierColor}">Palier ${tier.level > 0 ? '+'+tier.level : tier.level}</td>
+                        <td class="p-4 text-zinc-400">${tier.ddMin}% à ${tier.ddMax}%</td>
                         <td class="p-4">
-                            <input type="number" step="0.01" value="${tier.riskPct}" onchange="updateTierRisk(${i}, this.value)" class="w-16 px-1 py-1 text-center bg-transparent border-b border-zinc-700 text-white focus:border-neon-fuchsia">
+                            <input type="number" step="0.01" value="${tier.riskPct}" onchange="updateTierRisk(${i}, this.value)" class="w-16 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-center text-white focus:outline-none focus:border-emerald-500">
                         </td>
-                        <td class="p-4 text-right text-zinc-500">${seuilBas.toFixed(0)}</td>
-                        <td class="p-4 text-right text-zinc-500">${tier.level === 1 ? '∞' : seuilHaut.toFixed(0)}</td>
-                        <td class="p-4 text-right font-bold ${isActive ? 'text-neon-cyan' : 'text-zinc-700'}">${(capActuel * (tier.riskPct/100)).toFixed(2)}</td>
+                        <td class="p-4 text-right text-zinc-300">${seuilBas.toFixed(0)} €</td>
+                        <td class="p-4 text-right text-zinc-300">${tier.level === 1 ? '∞' : seuilHaut.toFixed(0) + ' €'}</td>
+                        <td class="p-4 text-right font-bold ${isActive ? 'text-blue-400' : 'text-zinc-500'}">${riskEuro.toFixed(2)} €</td>
                     </tr>
                 `;
             });
 
-            document.getElementById('mm-risk-result').innerText = activeRisk.toFixed(2);
-            document.getElementById('mm-risk-percent').innerText = `${activePct.toFixed(2)}%`;
+            document.getElementById('mm-risk-result').innerText = activeRiskEuro.toFixed(2) + " €";
+            document.getElementById('mm-risk-percent').innerText = `${activeRiskPct.toFixed(2)}% du capital actuel`;
         }
 
-        // ----------------------------------------------------
-        // RISK ANALYTICS & PROJECTIONS
-        // ----------------------------------------------------
+        /* ================= RISK & PROJECTIONS LOGIC ================= */
         function calcRiskStats() {
-            const w = parseFloat(document.getElementById('risk-winrate').value) / 100 || 0;
-            const rr = parseFloat(document.getElementById('risk-rr').value) || 0;
+            const w = parseFloat(document.getElementById('risk-winrate').value) / 100;
+            const rr = parseFloat(document.getElementById('risk-rr').value);
             
+            // Expected Value (EV) = (Winrate * RR) - (Lossrate * 1)
             const ev = (w * rr) - ((1 - w) * 1);
             const evEl = document.getElementById('stat-ev');
             evEl.innerText = (ev > 0 ? '+' : '') + ev.toFixed(2) + 'R';
-            evEl.className = `text-xl font-bold ${ev > 0 ? 'text-neon-cyan' : 'text-neon-red'}`;
+            evEl.className = `font-bold mono ${ev > 0 ? 'text-emerald-400' : 'text-rose-500'}`;
 
+            // Kelly Criterion = W - ((1 - W) / RR)
             const kelly = (w - ((1 - w) / rr)) * 100;
             const kellyEl = document.getElementById('stat-kelly');
-            kellyEl.innerText = kelly > 0 ? kelly.toFixed(2) + '%' : '0.0%';
-            kellyEl.className = `text-xl font-bold ${kelly > 0 ? 'text-white' : 'text-zinc-600'}`;
+            if (kelly > 0) {
+                kellyEl.innerText = kelly.toFixed(2) + '%';
+                kellyEl.className = "font-bold mono text-blue-400";
+            } else {
+                kellyEl.innerText = "0.00% (Ne pas trader)";
+                kellyEl.className = "font-bold mono text-rose-500";
+            }
 
+            // Streak Probability Math (Rough estimate for UI: Log(0.05) / Log(1-W))
+            // How many losses in a row to hit 5% probability
             const streak = Math.ceil(Math.log(0.05) / Math.log(1 - w));
             document.getElementById('stat-losing-streak').innerText = (isNaN(streak) || streak === Infinity) ? "N/A" : `${streak} trades`;
         }
@@ -597,39 +435,43 @@
             const payoutAmt = parseFloat(document.getElementById('proj-payout-amt').value) || 0;
             const payoutFreq = parseInt(document.getElementById('proj-payout-freq').value) || 1;
 
-            let cur = cap;
-            let totalOut = 0;
-            const labels = ['M0'], data = [cap];
+            let currentCap = cap;
+            let totalPayouts = 0;
+            const labels = ['Mois 0'];
+            const capData = [cap];
 
             for (let m = 1; m <= 12; m++) {
                 labels.push(`M${m}`);
-                cur = cur * (1 + ret);
-                if (m % payoutFreq === 0 && cur > payoutAmt) {
-                    cur -= payoutAmt;
-                    totalOut += payoutAmt;
+                currentCap = currentCap * (1 + ret);
+                if (m % payoutFreq === 0) {
+                    if (currentCap > payoutAmt) {
+                        currentCap -= payoutAmt;
+                        totalPayouts += payoutAmt;
+                    }
                 }
-                data.push(cur);
+                capData.push(currentCap);
             }
 
-            document.getElementById('proj-total-payouts').innerText = totalOut.toFixed(2);
+            document.getElementById('proj-total-payouts').innerText = totalPayouts.toFixed(2) + " €";
 
             if (charts.proj) charts.proj.destroy();
             charts.proj = new Chart(document.getElementById('chart-projection'), {
-                type: 'bar',
+                type: 'line',
                 data: {
                     labels: labels,
                     datasets: [{
-                        data: data,
-                        backgroundColor: '#00f3ff',
+                        label: 'Capital Projeté',
+                        data: capData,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.2
                     }]
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
-                    scales: {
-                        x: { display: false },
-                        y: { grid: { color: '#111' }, border: { display: false } }
-                    }
+                    scales: { x: { grid: { display: false } }, y: { grid: { color: '#27272a' } } }
                 }
             });
         }
