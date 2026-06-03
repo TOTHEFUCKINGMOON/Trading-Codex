@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QUANTJOURNAL // CODEX EDITION</title>
+    <title>QUANTCODEX // ULTIMATE TERMINAL</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://unpkg.com/dexie/dist/dexie.js"></script>
@@ -21,7 +21,8 @@
                     boxShadow: {
                         'neon-cyan': '0 0 5px theme("colors.neon.cyan"), 0 0 20px rgba(0,243,255,0.15)',
                         'neon-fuchsia': '0 0 5px theme("colors.neon.fuchsia"), 0 0 20px rgba(255,0,255,0.15)',
-                        'neon-lime': '0 0 5px theme("colors.neon.lime"), 0 0 20px rgba(57,255,20,0.15)'
+                        'neon-lime': '0 0 5px theme("colors.neon.lime"), 0 0 20px rgba(57,255,20,0.15)',
+                        'neon-red': '0 0 5px theme("colors.neon.red"), 0 0 20px rgba(255,0,60,0.15)'
                     }
                 }
             }
@@ -29,20 +30,21 @@
     </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600&display=swap');
-        body { font-family: 'Inter', sans-serif; background-color: #030303; color: #e5e5e5; }
+        body { font-family: 'Inter', sans-serif; background-color: #030303; color: #e5e5e5; overflow-x: hidden; }
         .mono { font-family: 'JetBrains Mono', monospace; }
         
         ::-webkit-scrollbar { width: 4px; height: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-track { background: #030303; }
         ::-webkit-scrollbar-thumb { background: #222; }
         ::-webkit-scrollbar-thumb:hover { background: #00f3ff; }
 
         .text-glow-cyan { text-shadow: 0 0 8px rgba(0, 243, 255, 0.6); }
         .text-glow-fuchsia { text-shadow: 0 0 8px rgba(255, 0, 255, 0.6); }
         .text-glow-lime { text-shadow: 0 0 8px rgba(57, 255, 20, 0.6); }
+        .text-glow-red { text-shadow: 0 0 8px rgba(255, 0, 60, 0.6); }
         
         input, select, textarea { 
-            background: transparent !important; 
+            background: rgba(3,3,3,0.8) !important; 
             border: 1px solid #222 !important; 
             color: #fff !important; 
             transition: all 0.2s ease;
@@ -53,11 +55,36 @@
             outline: none !important;
         }
         .cal-day { min-height: 80px; }
+
+        /* Optical Quant Scan Animations */
+        @keyframes scan-laser {
+            0% { top: 0; box-shadow: 0 0 10px 2px rgba(0,243,255,0.8); }
+            50% { top: 100%; box-shadow: 0 0 20px 4px rgba(0,243,255,0.8); }
+            100% { top: 0; box-shadow: 0 0 10px 2px rgba(0,243,255,0.8); }
+        }
+        .laser-scanner {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #00f3ff;
+            animation: scan-laser 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            z-index: 10;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+        .blinking { animation: blink 1s step-start infinite; }
+        
+        /* Drag & Drop hover state */
+        .drag-over {
+            border-color: #00f3ff !important;
+            background-color: rgba(0,243,255,0.05) !important;
+            box-shadow: 0 0 15px rgba(0,243,255,0.2) !important;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <header class="border-b border-zinc-900 sticky top-0 z-50 px-6 py-4 flex flex-col xl:flex-row justify-between items-center gap-6 bg-dark/90 backdrop-blur-md">
+    <header class="border-b border-zinc-900 sticky top-0 z-50 px-6 py-4 flex flex-col xl:flex-row justify-between items-center gap-6 bg-dark/95 backdrop-blur-md">
         <div class="flex items-center gap-3">
             <h1 class="text-xl font-bold tracking-widest uppercase mono text-white">
                 QUANT<span class="text-neon-cyan text-glow-cyan">CODEX</span>
@@ -65,24 +92,12 @@
         </div>
         
         <nav class="flex flex-wrap gap-2 justify-center">
-            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="px-4 py-2 text-xs font-semibold tracking-wide uppercase transition-all mono text-neon-cyan shadow-neon-cyan border border-neon-cyan">
-                Board
-            </button>
-            <button onclick="switchTab('calendar')" id="tab-calendar" class="px-4 py-2 text-xs font-semibold tracking-wide uppercase transition-all mono text-zinc-600 hover:text-white border border-transparent">
-                Calendrier
-            </button>
-            <button onclick="switchTab('log')" id="tab-log" class="px-4 py-2 text-xs font-semibold tracking-wide uppercase transition-all mono text-zinc-600 hover:text-white border border-transparent">
-                Logs
-            </button>
-            <button onclick="switchTab('add')" id="tab-add" class="px-4 py-2 text-xs font-semibold tracking-wide uppercase transition-all mono text-zinc-600 hover:text-white border border-transparent">
-                Saisie
-            </button>
-            <button onclick="switchTab('mm')" id="tab-mm" class="px-4 py-2 text-xs font-semibold tracking-wide uppercase transition-all mono text-zinc-600 hover:text-white border border-transparent">
-                Money Mgmt
-            </button>
-            <button onclick="switchTab('risk')" id="tab-risk" class="px-4 py-2 text-xs font-semibold tracking-wide uppercase transition-all mono text-zinc-600 hover:text-white border border-transparent">
-                Risk Model
-            </button>
+            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="px-4 py-2 text-xs font-semibold tracking-wide uppercase transition-all mono text-neon-cyan shadow-neon-cyan border border-neon-cyan">Board</button>
+            <button onclick="switchTab('calendar')" id="tab-calendar" class="px-4 py-2 text-xs font-semibold tracking-wide uppercase transition-all mono text-zinc-600 hover:text-white border border-transparent">Calendrier</button>
+            <button onclick="switchTab('oq')" id="tab-oq" class="px-4 py-2 text-xs font-semibold tracking-wide uppercase transition-all mono text-zinc-600 hover:text-white border border-transparent"><i data-lucide="scan" class="w-3 h-3 inline mr-1 mb-0.5"></i> Optical Quant</button>
+            <button onclick="switchTab('log')" id="tab-log" class="px-4 py-2 text-xs font-semibold tracking-wide uppercase transition-all mono text-zinc-600 hover:text-white border border-transparent">Logs</button>
+            <button onclick="switchTab('mm')" id="tab-mm" class="px-4 py-2 text-xs font-semibold tracking-wide uppercase transition-all mono text-zinc-600 hover:text-white border border-transparent">Money Mgmt</button>
+            <button onclick="switchTab('risk')" id="tab-risk" class="px-4 py-2 text-xs font-semibold tracking-wide uppercase transition-all mono text-zinc-600 hover:text-white border border-transparent">Risk Model</button>
         </nav>
     </header>
 
@@ -90,15 +105,15 @@
         
         <section id="content-dashboard" class="space-y-8 block">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-                <div class="border-l border-neon-cyan pl-4">
+                <div class="border-l border-zinc-800 pl-4 transition-colors" id="metric-pnl-border">
                     <p class="text-[10px] uppercase tracking-widest text-zinc-500">PnL Net Cumulé</p>
-                    <p id="metric-pnl" class="text-3xl font-bold mt-1 mono text-neon-cyan text-glow-cyan">0.00</p>
+                    <p id="metric-pnl" class="text-3xl font-bold mt-1 mono text-white">0.00</p>
                 </div>
-                <div class="border-l border-neon-fuchsia pl-4">
+                <div class="border-l border-zinc-800 pl-4">
                     <p class="text-[10px] uppercase tracking-widest text-zinc-500">Win Rate Strategy</p>
                     <p id="metric-winrate" class="text-3xl font-bold mt-1 mono text-white">0.0%</p>
                 </div>
-                <div class="border-l border-zinc-800 pl-4">
+                <div class="border-l border-zinc-800 pl-4" id="metric-pf-border">
                     <p class="text-[10px] uppercase tracking-widest text-zinc-500">Profit Factor</p>
                     <p id="metric-pf" class="text-3xl font-bold mt-1 mono text-white">0.00</p>
                 </div>
@@ -113,9 +128,12 @@
                     <h3 class="text-xs uppercase tracking-widest text-zinc-500 mb-4">Courbe d'équité algorithmique</h3>
                     <div class="h-80 w-full"><canvas id="chart-equity"></canvas></div>
                 </div>
-                <div class="border border-zinc-900 p-6 relative bg-zinc-950/20">
+                <div class="border border-zinc-900 p-6 relative bg-zinc-950/20" id="behavior-box">
                     <h3 class="text-xs uppercase tracking-widest text-zinc-500 mb-4">Distribution des Facteurs Cognitifs</h3>
-                    <div class="h-80 w-full flex items-center justify-center"><canvas id="chart-emotions"></canvas></div>
+                    <div class="h-80 w-full flex items-center justify-center relative">
+                        <canvas id="chart-emotions"></canvas>
+                        <div id="alert-revenge" class="absolute inset-0 border-2 border-neon-fuchsia shadow-neon-fuchsia pointer-events-none hidden opacity-50 blinking"></div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -125,8 +143,8 @@
                 <div class="flex items-center gap-4">
                     <h3 class="text-sm font-bold uppercase mono tracking-widest text-white">Agenda de performance</h3>
                     <div class="flex gap-1">
-                        <button onclick="changeMonth(-1)" class="p-1 border border-zinc-800 text-zinc-400 hover:text-white">&lt;</button>
-                        <button onclick="changeMonth(1)" class="p-1 border border-zinc-800 text-zinc-400 hover:text-white">&gt;</button>
+                        <button onclick="changeMonth(-1)" class="p-1 border border-zinc-800 text-zinc-400 hover:text-white transition-colors">&lt;</button>
+                        <button onclick="changeMonth(1)" class="p-1 border border-zinc-800 text-zinc-400 hover:text-white transition-colors">&gt;</button>
                     </div>
                 </div>
                 <span id="calendar-month-year" class="text-xs font-mono uppercase tracking-widest text-neon-cyan">---</span>
@@ -137,100 +155,102 @@
                     <div class="grid grid-cols-7 gap-1 text-center text-[10px] uppercase tracking-widest text-zinc-600 font-mono">
                         <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
                     </div>
-                    <div id="calendar-grid" class="grid grid-cols-7 gap-1 bg-zinc-950/50 border border-zinc-900 p-1">
-                        </div>
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1 bg-zinc-950/50 border border-zinc-900 p-1"></div>
                 </div>
 
                 <div class="border border-zinc-900 p-6 space-y-4 bg-zinc-950/30">
-                    <h4 class="text-xs uppercase tracking-widest text-zinc-500 font-mono border-b border-zinc-900 pb-2">
-                        Détails de session : <span id="selected-date-display" class="text-white">Sélectionner un jour</span>
+                    <h4 class="text-xs uppercase tracking-widest text-zinc-500 font-mono border-b border-zinc-900 pb-2 flex justify-between">
+                        <span>Focus Session :</span> <span id="selected-date-display" class="text-white">...</span>
                     </h4>
                     <div id="calendar-day-records" class="space-y-3 max-h-96 overflow-y-auto pr-2 font-mono text-xs">
-                        <p class="text-zinc-600 italic">Cliquez sur une case du calendrier pour extraire les metrics de la session.</p>
+                        <p class="text-zinc-600 italic mt-4">Scanner la grille temporelle.</p>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <section id="content-oq" class="space-y-8 hidden">
+            <div id="oq-phase-1" class="border-2 border-dashed border-neon-fuchsia/50 bg-dark p-12 flex flex-col items-center justify-center min-h-[300px] transition-all relative overflow-hidden" ondragover="oqDragOver(event)" ondragleave="oqDragLeave(event)" ondrop="oqDrop(event)">
+                <i data-lucide="focus" class="w-12 h-12 text-neon-fuchsia mb-4"></i>
+                <p class="font-mono text-sm uppercase tracking-widest text-zinc-400 text-center">
+                    [ GLISSER-DÉPOSER LE SCREENSHOT DE VOTRE TERMINAL ICI ]
+                </p>
+                <p class="text-[10px] text-zinc-600 font-mono mt-2">Moteurs supportés : MetaTrader, cTrader, TradingView, CSV Paste</p>
+            </div>
+
+            <div id="oq-phase-2" class="border border-zinc-900 bg-zinc-950/50 p-6 hidden flex-col items-center justify-center min-h-[300px] relative overflow-hidden">
+                <div class="w-3/4 max-w-lg h-48 relative border border-zinc-800 bg-black overflow-hidden opacity-30 mx-auto" id="oq-scan-preview">
+                    <div class="laser-scanner"></div>
+                </div>
+                <div class="w-full max-w-lg mt-6 font-mono text-[10px] text-neon-cyan space-y-1 h-20 overflow-hidden" id="oq-terminal">
+                    </div>
+            </div>
+
+            <div id="oq-phase-3" class="hidden flex-col gap-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="border border-zinc-900 bg-black p-4 relative min-h-[300px]">
+                        <h4 class="text-[10px] uppercase tracking-widest text-zinc-500 mb-2 border-b border-zinc-900 pb-2">Source Optique</h4>
+                        <div class="relative w-full h-full min-h-[250px] bg-cover bg-center opacity-50" id="oq-val-img">
+                            <div class="absolute top-1/4 left-1/4 w-1/2 h-10 border border-neon-lime shadow-neon-lime"></div>
+                        </div>
+                    </div>
+                    <div class="border border-zinc-900 bg-zinc-950/30 p-4 flex flex-col justify-between">
+                        <div>
+                            <h4 class="text-[10px] uppercase tracking-widest text-zinc-500 mb-4 border-b border-zinc-900 pb-2">Vecteurs Extraits</h4>
+                            <div class="space-y-4" id="oq-extracted-rows">
+                                </div>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="oqCommit()" class="w-full py-4 border border-neon-cyan text-neon-cyan font-mono text-sm uppercase tracking-widest hover:bg-neon-cyan hover:text-dark transition-all font-bold">
+                    [ COMMIT TO QUANTDATABASE ]
+                </button>
+            </div>
+
+            <div class="border border-zinc-900 p-6 mt-12 bg-zinc-950/10 opacity-50 hover:opacity-100 transition-opacity">
+                <h3 class="text-xs uppercase tracking-widest text-zinc-500 mb-6">Fallback : Saisie Manuelle Directe</h3>
+                <form id="trade-form" onsubmit="handleManualSubmit(event)" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div><label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-1">Date</label><input type="date" id="m-date" required class="w-full px-3 py-1.5 font-mono text-xs"></div>
+                    <div><label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-1">Actif</label><input type="text" id="m-asset" required class="w-full px-3 py-1.5 font-mono uppercase text-xs" placeholder="EURUSD"></div>
+                    <div><label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-1">Ordre</label><select id="m-dir" class="w-full px-3 py-1.5 font-mono text-xs"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></div>
+                    <div><label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-1">Volume</label><input type="number" step="any" id="m-size" value="1" required class="w-full px-3 py-1.5 font-mono text-xs"></div>
+                    <div><label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-1">In</label><input type="number" step="any" id="m-in" required class="w-full px-3 py-1.5 font-mono text-xs"></div>
+                    <div><label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-1">Out</label><input type="number" step="any" id="m-out" required class="w-full px-3 py-1.5 font-mono text-xs"></div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-1">Facteur Cognitif</label>
+                        <select id="m-tag" class="w-full px-3 py-1.5 font-mono text-xs text-neon-fuchsia">
+                            <option value="Discipline">Discipline</option>
+                            <option value="FOMO">FOMO</option>
+                            <option value="Revenge">Revenge</option>
+                            <option value="Overleverage">Overleverage</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full py-1.5 border border-zinc-600 text-zinc-400 font-mono text-xs uppercase hover:text-white hover:border-white transition-all">Forcer Exécution</button>
+                    </div>
+                </form>
             </div>
         </section>
 
         <section id="content-log" class="space-y-6 hidden">
             <div class="flex justify-between items-end border-b border-zinc-900 pb-4">
-                <h3 class="text-sm font-bold uppercase mono tracking-widest text-white">Database brute</h3>
+                <h3 class="text-sm font-bold uppercase mono tracking-widest text-white">Database Brute</h3>
                 <button onclick="clearAllTrades()" class="text-[10px] uppercase tracking-widest text-neon-red hover:text-glow-red font-mono">
                     [ Purger l'environnement ]
                 </button>
             </div>
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto border border-zinc-900 bg-zinc-950/20">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-zinc-900 text-xs text-zinc-600 uppercase tracking-widest">
-                            <th class="py-4 font-normal">Date Stamp</th>
-                            <th class="py-4 font-normal">Asset</th>
-                            <th class="py-4 font-normal">Type</th>
-                            <th class="py-4 font-normal text-right">PnL Net (€)</th>
+                        <tr class="border-b border-zinc-900 text-[10px] text-zinc-600 uppercase tracking-widest">
+                            <th class="p-4 font-normal">Date Stamp</th>
+                            <th class="p-4 font-normal">Asset</th>
+                            <th class="p-4 font-normal">Type</th>
+                            <th class="p-4 font-normal text-right">PnL Net (€)</th>
                         </tr>
                     </thead>
-                    <tbody id="trade-table-body" class="divide-y divide-zinc-900 text-sm mono"></tbody>
+                    <tbody id="trade-table-body" class="divide-y divide-zinc-900 text-xs mono"></tbody>
                 </table>
-            </div>
-        </section>
-
-        <section id="content-add" class="grid grid-cols-1 lg:grid-cols-2 gap-8 hidden">
-            <div class="border border-zinc-900 p-6 relative bg-zinc-950/10">
-                <h3 class="text-xs uppercase tracking-widest text-zinc-500 mb-6">Terminal de Saisie Directe</h3>
-                <form id="trade-form" onsubmit="handleFormSubmit(event)" class="grid grid-cols-2 gap-6">
-                    <div>
-                        <label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-2">Horodatage</label>
-                        <input type="date" id="form-date" required class="w-full px-4 py-2 font-mono text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-2">Actif</label>
-                        <input type="text" id="form-asset" required class="w-full px-4 py-2 font-mono uppercase text-xs" placeholder="EURUSD">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-2">Ordre</label>
-                        <select id="form-direction" class="w-full px-4 py-2 font-mono text-xs">
-                            <option value="LONG">LONG (BUY)</option>
-                            <option value="SHORT">SHORT (SELL)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-2">Volume / Taille</label>
-                        <input type="number" step="any" id="form-size" required class="w-full px-4 py-2 font-mono text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-2">Exécution (Trigger)</label>
-                        <input type="number" step="any" id="form-entry" required class="w-full px-4 py-2 font-mono text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-2">Clôture (Take)</label>
-                        <input type="number" step="any" id="form-exit" required class="w-full px-4 py-2 font-mono text-xs">
-                    </div>
-                    <div class="col-span-2">
-                        <label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-2">Facteur / Biais Psychologique</label>
-                        <select id="form-tag" class="w-full px-4 py-2 font-mono text-xs">
-                            <option value="Discipline">Discipline Absolue</option>
-                            <option value="FOMO">FOMO (Entrée Tardive)</option>
-                            <option value="Revenge">Revenge Trading</option>
-                            <option value="Overleverage">Overleverage (Hedge/Surchargé)</option>
-                        </select>
-                    </div>
-                    <div class="col-span-2 mt-2">
-                        <button type="submit" class="w-full py-3 border border-neon-cyan text-neon-cyan font-mono text-xs uppercase tracking-widest hover:bg-neon-cyan hover:text-dark transition-all">
-                            Commit Exec Block
-                        </button>
-                    </div>
-                </form>
-            </div>
-
-            <div class="border border-zinc-900 p-6 flex flex-col justify-between bg-zinc-950/10">
-                <div>
-                    <h3 class="text-xs uppercase tracking-widest text-zinc-500 mb-4">Injection CSV brute</h3>
-                    <p class="text-[9px] text-zinc-600 font-mono mb-2">Structure attendue : AAAA-MM-JJ, Actif, Direction, Taille, Entree, Sortie, PnL, Biais</p>
-                    <textarea id="csv-paste-area" rows="8" placeholder="2026-04-12,BTCUSDT,LONG,0.5,62000,63500,750,Discipline" class="w-full p-4 font-mono text-xs"></textarea>
-                </div>
-                <button onclick="processPasteImport()" class="w-full mt-6 py-3 border border-neon-fuchsia text-neon-fuchsia font-mono text-xs uppercase tracking-widest hover:bg-neon-fuchsia hover:text-dark transition-all">
-                    Parser & Injecter
-                </button>
             </div>
         </section>
 
@@ -238,11 +258,11 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
                     <label class="block text-xs uppercase tracking-widest text-zinc-600 mb-2">High Water Mark (HWM)</label>
-                    <input type="number" id="mm-cap-max" value="10000" oninput="renderMMTable()" class="w-full px-4 py-3 text-2xl font-bold mono text-neon-cyan border-b border-zinc-900">
+                    <input type="number" id="mm-cap-max" value="10000" oninput="renderMMTable()" class="w-full px-4 py-3 text-2xl font-bold mono text-neon-cyan border-b border-zinc-900 bg-transparent">
                 </div>
                 <div>
                     <label class="block text-xs uppercase tracking-widest text-zinc-600 mb-2">Équité Instantanée</label>
-                    <input type="number" id="mm-cap-actuel" value="9800" oninput="renderMMTable()" class="w-full px-4 py-3 text-2xl font-bold mono text-white border-b border-zinc-900">
+                    <input type="number" id="mm-cap-actuel" value="9800" oninput="renderMMTable()" class="w-full px-4 py-3 text-2xl font-bold mono text-white border-b border-zinc-900 bg-transparent">
                 </div>
                 <div class="flex flex-col justify-end pb-2 border-b border-zinc-900">
                     <p class="text-[10px] uppercase tracking-widest text-zinc-600">Allocation Risque Unitaire</p>
@@ -253,15 +273,15 @@
                 </div>
             </div>
 
-            <div class="overflow-x-auto border border-zinc-900">
+            <div class="overflow-x-auto border border-zinc-900 bg-zinc-950/20">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-zinc-950 text-[10px] text-zinc-500 uppercase tracking-widest border-b border-zinc-900">
+                        <tr class="bg-dark text-[10px] text-zinc-600 uppercase tracking-widest border-b border-zinc-900">
                             <th class="p-4 font-normal">Niveau matriciel</th>
-                            <th class="p-4 font-normal">Intervalle Drawdown</th>
-                            <th class="p-4 font-normal">Poids de Risque (%)</th>
-                            <th class="p-4 font-normal text-right">Seuil Limite Bas</th>
-                            <th class="p-4 font-normal text-right">Seuil Limite Haut</th>
+                            <th class="p-4 font-normal">Intervalle DD</th>
+                            <th class="p-4 font-normal">Poids Risque (%)</th>
+                            <th class="p-4 font-normal text-right">Limite Basse</th>
+                            <th class="p-4 font-normal text-right">Limite Haute</th>
                             <th class="p-4 font-normal text-right text-neon-cyan">Risque Max (€)</th>
                         </tr>
                     </thead>
@@ -271,76 +291,60 @@
         </section>
 
         <section id="content-risk" class="grid grid-cols-1 lg:grid-cols-2 gap-8 hidden">
-            <div class="border border-zinc-900 p-6 relative bg-zinc-950/10">
-                <h3 class="text-xs uppercase tracking-widest text-zinc-500 mb-6">Moteur Analytique de Probabilités</h3>
-                
+            <div class="border border-zinc-900 p-6 bg-zinc-950/20">
+                <h3 class="text-xs uppercase tracking-widest text-zinc-500 mb-6">Moteur Statistique de Ruine</h3>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div>
                         <label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-2">Fréquence de Gain (%)</label>
                         <input type="number" id="risk-winrate" value="45" oninput="calcRiskStats()" class="w-full px-4 py-2 font-mono text-xs">
                     </div>
                     <div>
-                        <label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-2">Rapport Risk:Reward moyen</label>
+                        <label class="block text-[10px] uppercase tracking-widest text-zinc-600 mb-2">Ratio Risk:Reward</label>
                         <input type="number" id="risk-rr" value="2" step="0.1" oninput="calcRiskStats()" class="w-full px-4 py-2 font-mono text-xs">
                     </div>
                 </div>
-                
                 <div class="space-y-4 font-mono text-xs">
                     <div class="flex justify-between items-end border-b border-zinc-900 pb-2">
-                        <span class="text-zinc-500 uppercase">Espérance Mathématique (EV)</span>
+                        <span class="text-zinc-500 uppercase">Espérance Math. (EV)</span>
                         <span id="stat-ev" class="text-base font-bold">0.00R</span>
                     </div>
                     <div class="flex justify-between items-end border-b border-zinc-900 pb-2">
-                        <span class="text-zinc-500 uppercase">Seuil Critique de Kelly</span>
+                        <span class="text-zinc-500 uppercase">Seuil Critique Kelly</span>
                         <span id="stat-kelly" class="text-base font-bold">0.0%</span>
                     </div>
                     <div class="flex justify-between items-end pb-2">
-                        <span class="text-zinc-500 uppercase">Probabilité Série de Pertes (P > 5%)</span>
-                        <span id="stat-losing-streak" class="text-base font-bold text-neon-fuchsia">0 trades</span>
+                        <span class="text-zinc-500 uppercase">Série Noire Probable (>5%)</span>
+                        <span id="stat-losing-streak" class="text-base font-bold text-neon-fuchsia">0</span>
                     </div>
                 </div>
             </div>
 
-            <div class="border border-zinc-900 p-6 relative bg-zinc-950/10">
-                <h3 class="text-xs uppercase tracking-widest text-zinc-500 mb-6">Estimateur d'Intérêts Composés & Retraits (Payouts)</h3>
-                
+            <div class="border border-zinc-900 p-6 bg-zinc-950/20">
+                <h3 class="text-xs uppercase tracking-widest text-zinc-500 mb-6">Simulateur Composé & Payouts</h3>
                 <div class="grid grid-cols-2 gap-4 mb-6">
-                    <div>
-                        <label class="block text-[9px] uppercase tracking-widest text-zinc-600 mb-1">Capital Initial</label>
-                        <input type="number" id="proj-cap" value="10000" oninput="calcProjections()" class="w-full px-3 py-2 font-mono text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[9px] uppercase tracking-widest text-zinc-600 mb-1">Cible Mensuelle (%)</label>
-                        <input type="number" id="proj-return" value="5" step="0.1" oninput="calcProjections()" class="w-full px-3 py-2 font-mono text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[9px] uppercase tracking-widest text-zinc-600 mb-1">Volume Retrait (€)</label>
-                        <input type="number" id="proj-payout-amt" value="1000" oninput="calcProjections()" class="w-full px-3 py-2 font-mono text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[9px] uppercase tracking-widest text-zinc-600 mb-1">Fréquence Payout (Mois)</label>
-                        <input type="number" id="proj-payout-freq" value="3" min="1" oninput="calcProjections()" class="w-full px-3 py-2 font-mono text-xs">
-                    </div>
+                    <div><label class="block text-[9px] uppercase tracking-widest text-zinc-600 mb-1">Capital Initial</label><input type="number" id="proj-cap" value="10000" oninput="calcProjections()" class="w-full px-3 py-1 font-mono text-xs"></div>
+                    <div><label class="block text-[9px] uppercase tracking-widest text-zinc-600 mb-1">Objectif/Mois (%)</label><input type="number" id="proj-return" value="5" step="0.1" oninput="calcProjections()" class="w-full px-3 py-1 font-mono text-xs"></div>
+                    <div><label class="block text-[9px] uppercase tracking-widest text-zinc-600 mb-1">Retrait Cible (€)</label><input type="number" id="proj-payout-amt" value="1000" oninput="calcProjections()" class="w-full px-3 py-1 font-mono text-xs"></div>
+                    <div><label class="block text-[9px] uppercase tracking-widest text-zinc-600 mb-1">Fréquence (Mois)</label><input type="number" id="proj-payout-freq" value="3" min="1" oninput="calcProjections()" class="w-full px-3 py-1 font-mono text-xs"></div>
                 </div>
-
                 <div class="flex justify-between items-end mb-4 border-b border-zinc-900 pb-2">
-                    <span class="text-xs uppercase tracking-widest text-zinc-500">Extraction Totale Payouts (12M)</span>
-                    <span id="proj-total-payouts" class="text-base font-bold mono text-neon-lime text-glow-lime">0.00</span>
+                    <span class="text-xs uppercase tracking-widest text-zinc-500">Extraction Annuelle</span>
+                    <span id="proj-total-payouts" class="text-base font-bold mono text-neon-fuchsia text-glow-fuchsia">0.00</span>
                 </div>
-                
-                <div class="h-44 w-full"><canvas id="chart-projection"></canvas></div>
+                <div class="h-40 w-full"><canvas id="chart-projection"></canvas></div>
             </div>
         </section>
 
     </main>
 
     <script>
-        const db = new Dexie("QuantCodexDB");
+        const db = new Dexie("QuantCodexV3");
         db.version(1).stores({ trades: '++id, date, asset, direction, size, entry, exit, pnl, tag' });
         
         let allTrades = [];
         let charts = { eq: null, em: null, proj: null };
         let currentCalendarDate = new Date();
+        let mockExtractedRow = null;
 
         let mmTiers = [
             { level: 1, ddMin: 0, ddMax: 100, riskPct: 1.00 },
@@ -354,20 +358,17 @@
             lucide.createIcons();
             Chart.defaults.color = '#444';
             Chart.defaults.font.family = "'JetBrains Mono', monospace";
-            
-            // Set input default date to today
-            document.getElementById('form-date').value = new Date().toISOString().split('T')[0];
-            
+            document.getElementById('m-date').value = new Date().toISOString().split('T')[0];
             refreshData();
         });
 
         function switchTab(target) {
-            const tabs = ['dashboard', 'calendar', 'log', 'add', 'mm', 'risk'];
+            const tabs = ['dashboard', 'calendar', 'log', 'oq', 'mm', 'risk'];
             tabs.forEach(t => {
                 const content = document.getElementById(`content-${t}`);
                 const btn = document.getElementById(`tab-${t}`);
-                if (content) content.classList.replace('block', 'hidden') || content.classList.replace('grid', 'hidden');
-                if (btn) btn.className = "px-4 py-2 text-xs font-semibold tracking-wide uppercase transition-all mono text-zinc-600 border border-transparent";
+                if (content) { content.classList.add('hidden'); content.classList.remove('block', 'grid'); }
+                if (btn) btn.className = "px-4 py-2 text-xs font-semibold tracking-wide uppercase transition-all mono text-zinc-600 hover:text-white border border-transparent";
             });
 
             const activeContent = document.getElementById(`content-${target}`);
@@ -375,61 +376,138 @@
             
             if (activeContent) {
                 activeContent.classList.remove('hidden');
-                activeContent.classList.add((target === 'add' || target === 'risk' || target === 'calendar') ? 'grid' : 'block');
+                activeContent.classList.add((target === 'risk' || target === 'calendar') ? 'grid' : 'block');
             }
             if (activeBtn) {
                 activeBtn.className = "px-4 py-2 text-xs font-semibold tracking-wide uppercase transition-all mono text-neon-cyan shadow-neon-cyan border border-neon-cyan";
             }
 
-            setTimeout(() => {
-                Object.values(charts).forEach(c => c && typeof c.resize === 'function' && c.resize());
-            }, 60);
+            setTimeout(() => { Object.values(charts).forEach(c => c && typeof c.resize === 'function' && c.resize()); }, 60);
         }
 
-        async function handleFormSubmit(e) {
+        /* ================= OPTICAL QUANT (OCR SIMULATION) ================= */
+        function oqDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+        function oqDragLeave(e) { e.preventDefault(); e.currentTarget.classList.remove('drag-over'); }
+        
+        function oqDrop(e) {
+            e.preventDefault();
+            const phase1 = document.getElementById('oq-phase-1');
+            const phase2 = document.getElementById('oq-phase-2');
+            phase1.classList.remove('drag-over');
+            phase1.classList.add('hidden');
+            phase2.classList.remove('hidden');
+            phase2.classList.add('flex');
+
+            const term = document.getElementById('oq-terminal');
+            term.innerHTML = '';
+            
+            // Read image if dropped
+            let imgData = null;
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => { 
+                    imgData = e.target.result; 
+                    document.getElementById('oq-scan-preview').style.backgroundImage = `url('${imgData}')`;
+                    document.getElementById('oq-scan-preview').style.backgroundSize = 'cover';
+                    document.getElementById('oq-val-img').style.backgroundImage = `url('${imgData}')`;
+                };
+                reader.readAsDataURL(e.dataTransfer.files[0]);
+            }
+
+            // Cinematic Scanning Sequence
+            const lines = [
+                "> Initialisation de l'OCR quantique...",
+                "> Détection de la matrice de données... RECONNUE",
+                "> Scan structurel : [OK]",
+                "> Extraction des variables : Date, Actif, Volume, PnL... EN COURS",
+                "> Finalisation du vecteur de données..."
+            ];
+            
+            let delay = 0;
+            lines.forEach((line, i) => {
+                setTimeout(() => {
+                    term.innerHTML += `<p>> ${line}</p>`;
+                }, delay);
+                delay += 500;
+            });
+
+            setTimeout(() => {
+                phase2.classList.remove('flex');
+                phase2.classList.add('hidden');
+                document.getElementById('oq-phase-3').classList.remove('hidden');
+                document.getElementById('oq-phase-3').classList.add('flex');
+                generateMockExtractedRow();
+            }, 3000);
+        }
+
+        function generateMockExtractedRow() {
+            // Generates a mock row requiring user validation
+            const today = new Date().toISOString().split('T')[0];
+            const pnlMock = (Math.random() * 200 - 50).toFixed(2); // Random PnL
+            
+            mockExtractedRow = { date: today, asset: 'BTCUSDT', direction: pnlMock > 0 ? 'LONG' : 'SHORT', size: 0.1, entry: 65000, exit: 65000+(pnlMock*10), pnl: parseFloat(pnlMock), tag: '' };
+
+            const rowHtml = `
+                <div class="grid grid-cols-5 gap-2 items-center bg-black p-3 border border-zinc-800 font-mono text-xs">
+                    <div class="text-zinc-400">${mockExtractedRow.date}</div>
+                    <div class="font-bold text-white">${mockExtractedRow.asset}</div>
+                    <div class="${mockExtractedRow.direction === 'LONG'?'text-neon-cyan':'text-neon-fuchsia'}">${mockExtractedRow.direction}</div>
+                    <div class="text-right font-bold ${mockExtractedRow.pnl >= 0 ? 'text-neon-lime' : 'text-neon-red'}">${mockExtractedRow.pnl}</div>
+                    <div>
+                        <select id="oq-tag-select" class="w-full bg-dark border-2 border-neon-fuchsia text-neon-fuchsia text-[10px] p-1 blinking outline-none focus:border-neon-cyan focus:text-neon-cyan">
+                            <option value="">[SÉLECTIONNER BIAIS]</option>
+                            <option value="Discipline">Discipline Absolue</option>
+                            <option value="FOMO">FOMO</option>
+                            <option value="Revenge">Revenge</option>
+                            <option value="Overleverage">Overleverage</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+            document.getElementById('oq-extracted-rows').innerHTML = rowHtml;
+            
+            document.getElementById('oq-tag-select').addEventListener('change', function() {
+                this.classList.remove('blinking', 'border-neon-fuchsia', 'text-neon-fuchsia');
+                this.classList.add('border-neon-cyan', 'text-neon-cyan');
+            });
+        }
+
+        async function oqCommit() {
+            const select = document.getElementById('oq-tag-select');
+            if(!select || !select.value) {
+                alert("ERREUR CRITIQUE : Arbitrage humain manquant. Sélectionnez le biais cognitif.");
+                return;
+            }
+            mockExtractedRow.tag = select.value;
+            
+            await db.trades.add(mockExtractedRow);
+            
+            // Reset OQ UI
+            document.getElementById('oq-phase-3').classList.add('hidden');
+            document.getElementById('oq-phase-3').classList.remove('flex');
+            document.getElementById('oq-phase-1').classList.remove('hidden');
+            document.getElementById('oq-phase-1').classList.add('flex');
+            document.getElementById('oq-scan-preview').style.backgroundImage = 'none';
+            
+            await refreshData();
+            switchTab('calendar');
+        }
+
+        /* ================= DATA ENGINE ================= */
+        async function handleManualSubmit(e) {
             e.preventDefault();
             const get = id => document.getElementById(id).value;
-            const size = parseFloat(get('form-size')), entry = parseFloat(get('form-entry')), exit = parseFloat(get('form-exit'));
-            const direction = get('form-direction');
-            const pnl = direction === 'LONG' ? (exit - entry) * size : (entry - exit) * size;
+            const size = parseFloat(get('m-size')), entry = parseFloat(get('m-in')), exit = parseFloat(get('m-out'));
+            const pnl = get('m-dir') === 'LONG' ? (exit - entry) * size : (entry - exit) * size;
 
-            await db.trades.add({
-                date: get('form-date'),
-                asset: get('form-asset').trim().toUpperCase(),
-                direction, size, entry, exit, pnl,
-                tag: get('form-tag')
-            });
-            
+            await db.trades.add({ date: get('m-date'), asset: get('m-asset').trim().toUpperCase(), direction: get('m-dir'), size, entry, exit, pnl, tag: get('m-tag') });
             document.getElementById('trade-form').reset();
-            document.getElementById('form-date').value = new Date().toISOString().split('T')[0];
-            await refreshData();
-            switchTab('dashboard');
-        }
-
-        async function processPasteImport() {
-            const lines = document.getElementById('csv-paste-area').value.split('\n');
-            for (let line of lines) {
-                if (!line.trim()) continue;
-                const arr = line.split(',');
-                if (arr.length < 7) continue;
-                await db.trades.add({
-                    date: arr[0].trim(),
-                    asset: arr[1].trim().toUpperCase(),
-                    direction: arr[2].trim().toUpperCase(),
-                    size: parseFloat(arr[3]),
-                    entry: parseFloat(arr[4]),
-                    exit: parseFloat(arr[5]),
-                    pnl: parseFloat(arr[6]),
-                    tag: arr[7] ? arr[7].trim() : 'Discipline'
-                });
-            }
-            document.getElementById('csv-paste-area').value = '';
-            await refreshData();
-            switchTab('dashboard');
+            document.getElementById('m-date').value = new Date().toISOString().split('T')[0];
+            await refreshData(); switchTab('dashboard');
         }
 
         async function clearAllTrades() {
-            if(confirm("Confirmer la purge complète et irréversible des bases de données ?")) {
+            if(confirm("Confirmer destruction de l'intégralité des données ?")) {
                 await db.trades.clear();
                 await refreshData();
             }
@@ -439,243 +517,191 @@
             allTrades = await db.trades.toArray();
             allTrades.sort((a,b) => new Date(a.date) - new Date(b.date));
             
-            let totalPnl = 0, wins = 0, grossP = 0, grossL = 0;
+            let totalPnl = 0, wins = 0, grossP = 0, grossL = 0, revengeCount = 0;
             allTrades.forEach(t => {
                 totalPnl += t.pnl;
                 if(t.pnl > 0) { wins++; grossP += t.pnl; } else { grossL += Math.abs(t.pnl); }
+                if(t.tag === 'Revenge') revengeCount++;
             });
 
-            // Metrics Update
+            const pf = grossL === 0 ? grossP : grossP/grossL;
+
+            // HUD
             const pnlMetric = document.getElementById('metric-pnl');
-            pnlMetric.innerText = totalPnl.toFixed(2) + " €";
-            pnlMetric.className = `text-3xl font-bold mt-1 mono ${totalPnl >= 0 ? 'text-neon-cyan text-glow-cyan' : 'text-neon-red'}`;
+            const pnlBorder = document.getElementById('metric-pnl-border');
+            pnlMetric.innerText = totalPnl.toFixed(2);
+            if (totalPnl > 0) { pnlMetric.className = 'text-3xl font-bold mt-1 mono text-neon-lime text-glow-lime'; pnlBorder.className = 'border-l border-neon-lime pl-4'; } 
+            else if (totalPnl < 0) { pnlMetric.className = 'text-3xl font-bold mt-1 mono text-neon-red text-glow-red'; pnlBorder.className = 'border-l border-neon-red pl-4'; }
             
             document.getElementById('metric-total').innerText = allTrades.length;
             document.getElementById('metric-winrate').innerText = allTrades.length ? ((wins/allTrades.length)*100).toFixed(1) + "%" : "0.0%";
-            document.getElementById('metric-pf').innerText = allTrades.length ? (grossL === 0 ? grossP : grossP/grossL).toFixed(2) : "0.00";
+            
+            const pfMetric = document.getElementById('metric-pf');
+            const pfBorder = document.getElementById('metric-pf-border');
+            pfMetric.innerText = allTrades.length ? pf.toFixed(2) : "0.00";
+            if(allTrades.length && pf < 1.5) { pfMetric.className = 'text-3xl font-bold mt-1 mono text-neon-fuchsia text-glow-fuchsia'; pfBorder.className = 'border-l border-neon-fuchsia pl-4'; }
+            else { pfMetric.className = 'text-3xl font-bold mt-1 mono text-white'; pfBorder.className = 'border-l border-zinc-800 pl-4'; }
 
-            // Table Update
+            // Revenge Alert
+            if(allTrades.length > 0 && (revengeCount / allTrades.length) > 0.1) {
+                document.getElementById('alert-revenge').classList.remove('hidden');
+            } else {
+                document.getElementById('alert-revenge').classList.add('hidden');
+            }
+
+            // Database Log
             const body = document.getElementById('trade-table-body');
             body.innerHTML = '';
             [...allTrades].reverse().forEach(t => {
                 body.innerHTML += `
                     <tr class="hover:bg-zinc-900/40 transition-colors border-b border-zinc-900">
-                        <td class="py-3 text-zinc-500">${t.date}</td>
-                        <td class="py-3 font-bold text-white">${t.asset}</td>
-                        <td class="py-3 text-xs ${t.direction==='LONG'?'text-neon-cyan':'text-neon-fuchsia'}">${t.direction}</td>
-                        <td class="py-3 text-right font-bold ${t.pnl >= 0 ? 'text-neon-lime' : 'text-neon-red'}">${t.pnl >= 0 ? '+' : ''}${t.pnl.toFixed(2)}</td>
+                        <td class="p-4 text-zinc-500">${t.date}</td>
+                        <td class="p-4 font-bold text-white">${t.asset}</td>
+                        <td class="p-4 text-xs ${t.direction==='LONG'?'text-neon-cyan':'text-neon-fuchsia'}">${t.direction}</td>
+                        <td class="p-4 text-right font-bold ${t.pnl >= 0 ? 'text-neon-lime text-glow-lime' : 'text-neon-red text-glow-red'}">${t.pnl >= 0 ? '+' : ''}${t.pnl.toFixed(2)}</td>
                     </tr>
                 `;
             });
 
-            buildEngineCharts();
-            renderMMTable();
-            calcRiskStats();
-            calcProjections();
-            renderCalendarGrid();
+            buildEngineCharts(); renderMMTable(); calcRiskStats(); calcProjections(); renderCalendarGrid();
         }
 
+        /* ================= CHARTS ================= */
         function buildEngineCharts() {
-            if(charts.eq) charts.eq.destroy();
-            if(charts.em) charts.em.destroy();
+            if(charts.eq) charts.eq.destroy(); if(charts.em) charts.em.destroy();
             if (allTrades.length === 0) return;
 
             let cum = 0, eqData = [0], labels = ['0'], biases = {};
-            allTrades.forEach((t, i) => {
-                cum += t.pnl;
-                eqData.push(cum);
-                labels.push(`${i+1}`);
-                biases[t.tag] = (biases[t.tag] || 0) + 1;
-            });
+            allTrades.forEach((t, i) => { cum += t.pnl; eqData.push(cum); labels.push(`${i+1}`); biases[t.tag] = (biases[t.tag] || 0) + 1; });
 
             charts.eq = new Chart(document.getElementById('chart-equity'), {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        data: eqData,
-                        borderColor: cum >= 0 ? '#00f3ff' : '#ff003c',
-                        borderWidth: 1.5, tension: 0.05, pointRadius: 0
-                    }]
-                },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { grid: { color: '#111' } } } }
+                type: 'line', data: { labels, datasets: [{ data: eqData, borderColor: cum >= 0 ? '#00f3ff' : '#ff003c', borderWidth: 1.5, tension: 0, pointRadius: 0, shadowBlur: 10, shadowColor: cum >= 0 ? '#00f3ff' : '#ff003c' }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { grid: { color: '#111' }, border: {display:false} } } }
             });
 
             charts.em = new Chart(document.getElementById('chart-emotions'), {
-                type: 'doughnut',
-                data: {
-                    labels: Object.keys(biases),
-                    datasets: [{ data: Object.values(biases), backgroundColor: ['#00f3ff', '#ff00ff', '#39ff14', '#ff003c'], borderWidth: 0 }]
-                },
-                options: { responsive: true, maintainAspectRatio: false, cutout: '85%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, color: '#666' } } } }
+                type: 'doughnut', data: { labels: Object.keys(biases), datasets: [{ data: Object.values(biases), backgroundColor: ['#00f3ff', '#ff00ff', '#ff003c', '#39ff14'], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '85%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, color: '#666', font: {family: 'JetBrains Mono'} } } } }
             });
         }
 
-        // ================= CALENDAR ENGINE =================
-        function changeMonth(dir) {
-            currentCalendarDate.setMonth(currentCalendarDate.getMonth() + dir);
-            renderCalendarGrid();
-        }
+        /* ================= CALENDAR ================= */
+        function changeMonth(dir) { currentCalendarDate.setMonth(currentCalendarDate.getMonth() + dir); renderCalendarGrid(); }
 
         function renderCalendarGrid() {
-            const year = currentCalendarDate.getFullYear();
-            const month = currentCalendarDate.getMonth();
+            const year = currentCalendarDate.getFullYear(), month = currentCalendarDate.getMonth();
+            document.getElementById('calendar-month-year').innerText = `${["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"][month]} ${year}`;
             
-            const monthNames = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
-            document.getElementById('calendar-month-year').innerText = `${monthNames[month]} ${year}`;
-
-            const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7; // Align Monday first
+            const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
             const totalDays = new Date(year, month + 1, 0).getDate();
-
             const grid = document.getElementById('calendar-grid');
             grid.innerHTML = '';
 
-            // Group trades by exact string key (YYYY-MM-DD)
             let dailyPnL = {};
-            allTrades.forEach(t => {
-                dailyPnL[t.date] = (dailyPnL[t.date] || 0) + t.pnl;
-            });
+            allTrades.forEach(t => { dailyPnL[t.date] = (dailyPnL[t.date] || 0) + t.pnl; });
 
-            // Empty cells padding
-            for(let i = 0; i < firstDayIndex; i++) {
-                grid.innerHTML += `<div class="bg-transparent border border-transparent p-1 cal-day"></div>`;
-            }
+            for(let i=0; i<firstDayIndex; i++) grid.innerHTML += `<div class="bg-transparent border border-transparent p-1 cal-day"></div>`;
 
-            // Populating days
-            for(let day = 1; day <= totalDays; day++) {
-                const dateStr = `${year}-${String(month+1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const pnl = dailyPnL[dateStr];
+            for(let day=1; day<=totalDays; day++) {
+                const dStr = `${year}-${String(month+1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const pnl = dailyPnL[dStr];
                 
-                let pnlDisplay = '';
-                let bgBorderClass = 'border border-zinc-900 bg-dark hover:border-zinc-700';
-                
+                let pnlDisplay = '', bgBorder = 'border border-zinc-900 bg-black hover:border-zinc-700';
                 if (pnl !== undefined) {
-                    pnlDisplay = `<span class="block text-[10px] mt-2 ${pnl >= 0 ? 'text-neon-lime text-glow-lime' : 'text-neon-red'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(0)}€</span>`;
-                    bgBorderClass = pnl >= 0 ? 'border border-neon-lime/30 bg-neon-lime/5 hover:bg-neon-lime/10' : 'border border-neon-red/30 bg-neon-red/5 hover:bg-neon-red/10';
+                    pnlDisplay = `<span class="block text-[10px] mt-2 font-bold ${pnl >= 0 ? 'text-neon-lime text-glow-lime' : 'text-neon-red text-glow-red'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(0)}€</span>`;
+                    bgBorder = pnl >= 0 ? 'border border-neon-lime/30 bg-neon-lime/5 hover:bg-neon-lime/20 cursor-pointer' : 'border border-neon-red/30 bg-neon-red/5 hover:bg-neon-red/20 cursor-pointer';
                 }
 
                 grid.innerHTML += `
-                    <div onclick="showDayDetails('${dateStr}')" class="p-2 text-left cursor-pointer transition-all ${bgBorderClass} cal-day flex flex-col justify-between">
-                        <span class="text-xs font-mono text-zinc-400">${day}</span>
+                    <div onclick="${pnl !== undefined ? `showDayDetails('${dStr}')` : ''}" class="p-2 text-left transition-all ${bgBorder} cal-day flex flex-col justify-between">
+                        <span class="text-xs font-mono text-zinc-600">${day}</span>
                         ${pnlDisplay}
                     </div>
                 `;
             }
         }
 
-        function showDayDetails(dateStr) {
-            document.getElementById('selected-date-display').innerText = dateStr;
-            const recordsBox = document.getElementById('calendar-day-records');
-            recordsBox.innerHTML = '';
-
-            const dayTrades = allTrades.filter(t => t.date === dateStr);
-
-            if(dayTrades.length === 0) {
-                recordsBox.innerHTML = `<p class="text-zinc-600 italic">Aucune transaction enregistrée à cette date.</p>`;
-                return;
-            }
-
-            dayTrades.forEach(t => {
-                recordsBox.innerHTML += `
-                    <div class="border border-zinc-900 p-3 bg-black space-y-1">
+        function showDayDetails(dStr) {
+            document.getElementById('selected-date-display').innerText = dStr;
+            const box = document.getElementById('calendar-day-records');
+            box.innerHTML = '';
+            
+            allTrades.filter(t => t.date === dStr).forEach(t => {
+                box.innerHTML += `
+                    <div class="border-l-2 ${t.pnl>=0?'border-neon-lime':'border-neon-red'} bg-black p-3 space-y-1 shadow-sm">
                         <div class="flex justify-between font-bold">
-                            <span class="text-white">${t.asset} [${t.direction}]</span>
-                            <span class="${t.pnl >= 0 ? 'text-neon-lime':'text-neon-red'}">${t.pnl >= 0 ? '+':''}${t.pnl.toFixed(2)} €</span>
+                            <span class="text-white">${t.asset} <span class="text-[10px] text-zinc-500">${t.direction}</span></span>
+                            <span class="${t.pnl>=0?'text-neon-lime':'text-neon-red'}">${t.pnl>=0?'+':''}${t.pnl.toFixed(2)}</span>
                         </div>
-                        <div class="text-[10px] text-zinc-500 flex justify-between">
-                            <span>Vol: ${t.size} | In: ${t.entry} -> Out: ${t.exit}</span>
-                            <span class="text-neon-fuchsia uppercase font-bold">[${t.tag}]</span>
+                        <div class="text-[10px] text-zinc-500 flex justify-between items-center">
+                            <span>V:${t.size} | ${t.entry} → ${t.exit}</span>
+                            <span class="text-neon-fuchsia uppercase font-bold text-[9px] border border-neon-fuchsia px-1 py-0.5">${t.tag}</span>
                         </div>
                     </div>
                 `;
             });
         }
 
-        // ================= MONEY MANAGEMENT ENGINE =================
+        /* ================= MONEY MGMT ================= */
         function updateTierRisk(idx, val) { mmTiers[idx].riskPct = parseFloat(val); renderMMTable(); }
-
         function renderMMTable() {
-            const capMax = parseFloat(document.getElementById('mm-cap-max').value) || 0;
-            const capActuel = parseFloat(document.getElementById('mm-cap-actuel').value) || 0;
+            const cMax = parseFloat(document.getElementById('mm-cap-max').value)||0, cAct = parseFloat(document.getElementById('mm-cap-actuel').value)||0;
             const body = document.getElementById('mm-table-body');
-            if(!body) return;
-            body.innerHTML = '';
+            if(!body) return; body.innerHTML = '';
 
-            let activeRiskEuro = 0, activePct = 0;
+            let aRisk = 0, aPct = 0;
+            mmTiers.forEach((t, i) => {
+                const sHaut = cMax * (1 + (t.ddMax / 100)), sBas = t.level === 1 ? cMax : cMax * (1 + (t.ddMin / 100));
+                let isAct = (t.level===1 && cAct>=cMax) || (cAct<sHaut && cAct>=sBas) || (t.level===-3 && cAct<sHaut);
+                if(isAct) { aRisk = cAct * (t.riskPct/100); aPct = t.riskPct; }
 
-            mmTiers.forEach((tier, i) => {
-                const sHaut = capMax * (1 + (tier.ddMax / 100));
-                const sBas = tier.level === 1 ? capMax : capMax * (1 + (tier.ddMin / 100));
-
-                let isActive = false;
-                if(tier.level === 1 && capActuel >= capMax) isActive = true;
-                else if(capActuel < sHaut && capActuel >= sBas) isActive = true;
-                else if(tier.level === -3 && capActuel < sHaut) isActive = true;
-
-                if(isActive) { activeRiskEuro = capActuel * (tier.riskPct/100); activePct = tier.riskPct; }
-
-                const trClass = isActive ? "bg-zinc-900/60 border-l-2 border-neon-cyan" : "";
                 body.innerHTML += `
-                    <tr class="${trClass} hover:bg-zinc-900/20">
-                        <td class="p-4 font-bold ${isActive?'text-white':'text-zinc-600'}">Niveau ${tier.level}</td>
-                        <td class="p-4 text-zinc-500">${tier.ddMin}% à ${tier.ddMax}%</td>
-                        <td class="p-4">
-                            <input type="number" step="0.01" value="${tier.riskPct}" onchange="updateTierRisk(${i}, this.value)" class="w-16 px-2 py-0.5 text-center text-white bg-transparent border border-zinc-800">
-                        </td>
-                        <td class="p-4 text-right text-zinc-500">${sBas.toFixed(0)} €</td>
-                        <td class="p-4 text-right text-zinc-500">${tier.level===1?'∞':sHaut.toFixed(0)+' €'}</td>
-                        <td class="p-4 text-right font-bold ${isActive?'text-neon-cyan text-glow-cyan':'text-zinc-700'}">${(capActuel*(tier.riskPct/100)).toFixed(2)} €</td>
+                    <tr class="${isAct ? 'bg-zinc-900/60 border-l-2 border-neon-cyan' : ''} hover:bg-zinc-900/20 transition-colors">
+                        <td class="p-4 font-bold ${isAct?'text-white':'text-zinc-600'}">Niv ${t.level}</td>
+                        <td class="p-4 text-zinc-500">${t.ddMin}% à ${t.ddMax}%</td>
+                        <td class="p-4"><input type="number" step="0.01" value="${t.riskPct}" onchange="updateTierRisk(${i}, this.value)" class="w-16 px-1 py-0.5 text-center bg-transparent border-b border-zinc-700 text-white font-mono text-[10px]"></td>
+                        <td class="p-4 text-right text-zinc-500">${sBas.toFixed(0)}</td>
+                        <td class="p-4 text-right text-zinc-500">${t.level===1?'∞':sHaut.toFixed(0)}</td>
+                        <td class="p-4 text-right font-bold ${isAct?'text-neon-cyan text-glow-cyan text-base':'text-zinc-700'}">${(cAct*(t.riskPct/100)).toFixed(2)}</td>
                     </tr>
                 `;
             });
-
-            document.getElementById('mm-risk-result').innerText = activeRiskEuro.toFixed(2) + " €";
-            document.getElementById('mm-risk-percent').innerText = `${activePct.toFixed(2)}% du compte`;
+            document.getElementById('mm-risk-result').innerText = aRisk.toFixed(2);
+            document.getElementById('mm-risk-percent').innerText = `${aPct.toFixed(2)}% du capital`;
         }
 
-        // ================= RISK ENGINE & PROJECTIONS =================
+        /* ================= RISK & PROJECTIONS ================= */
         function calcRiskStats() {
-            const w = parseFloat(document.getElementById('risk-winrate').value)/100 || 0;
-            const rr = parseFloat(document.getElementById('risk-rr').value) || 0;
-
+            const w = parseFloat(document.getElementById('risk-winrate').value)/100||0, rr = parseFloat(document.getElementById('risk-rr').value)||0;
             const ev = (w * rr) - (1 - w);
             const evEl = document.getElementById('stat-ev');
             evEl.innerText = (ev > 0 ? '+' : '') + ev.toFixed(2) + 'R';
-            evEl.className = `text-base font-bold ${ev > 0 ? 'text-neon-lime' : 'text-neon-red'}`;
-
+            evEl.className = `text-base font-bold ${ev > 0 ? 'text-neon-lime text-glow-lime' : 'text-neon-red'}`;
+            
             const kelly = (w - ((1 - w) / rr)) * 100;
             document.getElementById('stat-kelly').innerText = kelly > 0 ? kelly.toFixed(1) + '%' : '0.0% (Danger)';
+            document.getElementById('stat-kelly').className = `text-base font-bold ${kelly > 0 ? 'text-neon-cyan' : 'text-zinc-600'}`;
 
             const streak = Math.ceil(Math.log(0.05) / Math.log(1 - w));
-            document.getElementById('stat-losing-streak').innerText = (isNaN(streak) || streak === Infinity) ? 'N/A' : `${streak} consécutifs`;
+            document.getElementById('stat-losing-streak').innerText = (isNaN(streak) || streak === Infinity) ? 'N/A' : `${streak} trades`;
         }
 
         function calcProjections() {
-            const cap = parseFloat(document.getElementById('proj-cap').value) || 0;
-            const ret = parseFloat(document.getElementById('proj-return').value)/100 || 0;
-            const payoutAmt = parseFloat(document.getElementById('proj-payout-amt').value) || 0;
-            const payoutFreq = parseInt(document.getElementById('proj-payout-freq').value) || 1;
+            const cap = parseFloat(document.getElementById('proj-cap').value)||0, ret = parseFloat(document.getElementById('proj-return').value)/100||0;
+            const pAmt = parseFloat(document.getElementById('proj-payout-amt').value)||0, pFreq = parseInt(document.getElementById('proj-payout-freq').value)||1;
 
-            let current = cap, totalOut = 0;
-            const labels = ['M0'], data = [cap];
-
+            let cur = cap, tOut = 0, labels = ['M0'], data = [cap];
             for(let m = 1; m <= 12; m++) {
-                labels.push(`M${m}`);
-                current = current * (1 + ret);
-                if(m % payoutFreq === 0 && current > payoutAmt) {
-                    current -= payoutAmt;
-                    totalOut += payoutAmt;
-                }
-                data.push(current);
+                labels.push(`M${m}`); cur *= (1 + ret);
+                if(m % pFreq === 0 && cur > pAmt) { cur -= pAmt; tOut += pAmt; }
+                data.push(cur);
             }
-
-            document.getElementById('proj-total-payouts').innerText = totalOut.toFixed(2) + " €";
+            document.getElementById('proj-total-payouts').innerText = tOut.toFixed(2);
 
             if (charts.proj) charts.proj.destroy();
             charts.proj = new Chart(document.getElementById('chart-projection'), {
-                type: 'bar',
-                data: { labels: labels, datasets: [{ data: data, backgroundColor: '#ff00ff' }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#111' } } } }
+                type: 'bar', data: { labels, datasets: [{ data, backgroundColor: '#ff00ff' }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display:false }, y: { grid: { color: '#111' }, border:{display:false} } } }
             });
         }
     </script>
